@@ -9,8 +9,8 @@ define(px_r, w24)
 define(py_r, w25)
 define(f_r, w26)
 
-define(ROWS, 5)
-define(COLS, 5)
+define(ROWS, 7)
+define(COLS, 7)
 
 pick_off = ((2 * COLS) + 3) * 4          
 
@@ -18,6 +18,7 @@ pick_off = ((2 * COLS) + 3) * 4
 fmt_cell:   .string "%4d"
 fmt_nl: .string "\n"
 fmt_dir: .string "Pick a direction to move (N/S/E/W)\n"
+fmt_found: .string "You found a fossil!\n"
 fmt_in: .string "%s"
 
 .bss
@@ -61,12 +62,26 @@ col_body:
 addSpace:
         mov w1, '.'
         str     w1, [grid_r, w10, SXTW 2]
-        b addDone
+        b fossilInsert
 
 addWall:
         mov w1, '|'
         str     w1, [grid_r, w10, SXTW 2]
-        b addDone
+        b fossilInsert
+
+fossilInsert:
+        mov w1, 1
+        mov x2, 15
+        str w1, [grid_r, x2, lsl 2]
+        mov w1, 2
+        mov x2, 18
+        str w1, [grid_r, x2, lsl 2]
+        mov w1, 4
+        mov x2, 25
+        str w1, [grid_r, x2, lsl 2]
+        mov w1, 8
+        mov x2, 31
+        str w1, [grid_r, x2, lsl 2]
 
 addDone:
         mov w0, 'x'
@@ -127,9 +142,19 @@ fossilCheck:
         ldr w0, [grid_r, x1, lsl 2]
         cmp w0, '.'
         b.ne addFossil
+      
         b back
 addFossil:
         add f_r, f_r,  w0
+        ldr x0, =fmt_found
+        bl printf
+        cmp f_r, 15
+        b.eq openExit
+        b back
+openExit:
+        mov w1, '.'
+        mov x2, 3
+        str w1, [grid_r, x2, lsl 2]
 back:
         cmp x27, 'N'
         b.eq north2
@@ -142,6 +167,8 @@ back:
 
 north:
         sub py_r, py_r, 1
+        cmp py_r, 0
+        b.lt doneGame
         mov x2, COLS
         madd x1, py_r, x2, px_r
         ldr w0, [grid_r, x1, lsl 2]
@@ -149,6 +176,7 @@ north:
         b.eq nFix
         b fossilCheck
 north2:
+        mov x2, COLS
         mov w0, '.'
         add x3, py_r, 1
         madd x1, x3, x2, px_r
@@ -171,6 +199,7 @@ south:
         b.eq sFix
         b fossilCheck
 south2:
+        mov x2, COLS
         mov w0, '.'
         sub x3, py_r, 1
         madd x1, x3, x2, px_r
@@ -191,6 +220,7 @@ east:
         b.eq eFix
         b fossilCheck
 east2:
+        mov x2, COLS
         mov w0, '.'
         sub x3, px_r, 1
         madd x1, py_r, x2, x3
@@ -211,6 +241,7 @@ west:
         b.eq wFix
         b fossilCheck
 west2:
+        mov x2, COLS
         mov w0, '.'
         add x3, px_r, 1
         madd x1, py_r, x2, x3
@@ -229,4 +260,3 @@ doneGame:
         mov     w0, 0
         ldp     fp, lr, [sp], 16
         ret
-        
