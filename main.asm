@@ -1,6 +1,6 @@
 define(fp, x29)
 define(lr, x30)
-define(grid_r, x19)
+define(grid_r, x19)//Define variables 
 define(ptr_r, x20)
 define(k_r, w21)
 define(row_r, w22)
@@ -9,13 +9,12 @@ define(px_r, w24)
 define(py_r, w25)
 define(f_r, w26)
 
-define(ROWS, 7)
+define(ROWS, 7)//Size of the maze 
 define(COLS, 7)
-
-pick_off = ((2 * COLS) + 3) * 4          
+     
 
 .data
-fmt_cell:   .string "%4d"
+fmt_cell:   .string "%4d"//Strings for input and output 
 fmt_nl: .string "\n"
 fmt_dir: .string "Pick a direction to move (N/S/E/W)\n"
 fmt_found: .string "You found a fossil!\n"
@@ -24,7 +23,7 @@ fmt_in: .string "%s"
 .bss
 .align 4
 n_m: .skip 4
-grid:       .skip ROWS * COLS * 4         
+grid:       .skip ROWS * COLS * 4     //Space for the maze    
 
 .text
         .balign 4
@@ -33,98 +32,99 @@ main:
         stp     fp, lr, [sp, -16]!
         mov     fp, sp
 
-        mov px_r, 1
+        mov px_r, 1//Player starting location
         mov py_r, 1
-        ldr     grid_r, =grid
+        ldr     grid_r, =grid//Get location of the maze 
 
-        mov     row_r, 0
+        mov     row_r, 0//Start at row 0
         b       row_check
 row_body:
-        mov     col_r, 0
+        mov     col_r, 0//Start at column zero 
         b       col_check
 col_body:
         mov     w9, COLS
-        madd    w10, row_r, w9, col_r       
-        mov     w11, 10
-        cmp row_r, 0
-        b.eq addWall
+        madd    w10, row_r, w9, col_r//Get offset       
+       // mov     w11, 10
+        cmp row_r, 0//If at the top edge
+        b.eq addWall//Add a wall
         mov x0, ROWS
         sub x1, x0, 1
-        cmp row_r, x1
-        b.eq addWall
-        cmp col_r, 0
-        b.eq addWall
+        cmp row_r, x1//If at the bottom edge
+        b.eq addWall//Add a wall
+        cmp col_r, 0//If at the left edge 
+        b.eq addWall//Add a wall 
         mov x0, COLS
         sub x1, x0, 1
-        cmp col_r, x1
-        b.eq addWall
-        b addSpace
+        cmp col_r, x1//If at the right edge
+        b.eq addWall//Add a wall
+        b addSpace//Otherwise add a empty space 
 addSpace:
-        mov w1, '.'
-        str     w1, [grid_r, w10, SXTW 2]
+        mov w1, '.'//Character for empty space
+        str     w1, [grid_r, w10, SXTW 2]//Change that spot in memory
         b fossilInsert
 
 addWall:
-        mov w1, '|'
-        str     w1, [grid_r, w10, SXTW 2]
+        mov w1, '|'//Character for wall
+        str     w1, [grid_r, w10, SXTW 2]//Change that spot in memory
         b fossilInsert
 
 fossilInsert:
-        mov w1, 1
-        mov x2, 15
-        str w1, [grid_r, x2, lsl 2]
-        mov w1, 2
-        mov x2, 18
-        str w1, [grid_r, x2, lsl 2]
-        mov w1, 4
-        mov x2, 25
-        str w1, [grid_r, x2, lsl 2]
-        mov w1, 8
-        mov x2, 31
-        str w1, [grid_r, x2, lsl 2]
+        //All fossil values are powers of 2 so can be used as flags 
+        mov w1, 1//First fossil value
+        mov x2, 15//Location of first fossil
+        str w1, [grid_r, x2, lsl 2]//Change that spot in memory
+        mov w1, 2//Second fossil value
+        mov x2, 18//Location of second fossil
+        str w1, [grid_r, x2, lsl 2]//Change that spot in memory
+        mov w1, 4//Third fossil value
+        mov x2, 25//Location of the thrid fossil
+        str w1, [grid_r, x2, lsl 2]//Change that spot in memory
+        mov w1, 8//Forth fossil value
+        mov x2, 31//Location of forth fossil
+        str w1, [grid_r, x2, lsl 2]//Change that spot in memory 
 
 addDone:
-        mov w0, 'x'
+        mov w0, 'x'//Value for player marker
         mov x2, COLS
-        madd x1, py_r, x2, px_r
-        str w0, [grid_r, x1, lsl 2]
+        madd x1, py_r, x2, px_r//Get offset for current player location
+        str w0, [grid_r, x1, lsl 2]//Change that spot in memory
         add     col_r, col_r, 1
 col_check:
-        cmp     col_r, COLS
+        cmp     col_r, COLS//Check if reached the end of the maze
         b.lt    col_body
-        add     row_r, row_r, 1
+        add     row_r, row_r, 1//Walk over the maze
 row_check:
-        cmp     row_r, ROWS
+        cmp     row_r, ROWS//Check if reached the end of the maze
         b.lt    row_body
 
 
-        mov     ptr_r, grid_r
+        mov     ptr_r, grid_r//Set pointer to start
         mov     k_r, 0
-        b       walk_check
+        b       walk_check//Check if finished printing 
 walk_body:
         ldr     x0, =fmt_cell
-        ldr     w1, [ptr_r], 4             
-        bl      printf
-        add     k_r, k_r, 1
+        ldr     w1, [ptr_r], 4   //Get the value of that location          
+        bl      printf//Print it out
+        add     k_r, k_r, 1//Current tally
 
         mov     w9, COLS
         sdiv    w10, k_r, w9
         msub    w10, w10, w9, k_r           
         cmp     w10, 0
-        b.ne    walk_check                  
-        ldr     x0, =fmt_nl
+        b.ne    walk_check //If at end                 
+        ldr     x0, =fmt_nl//Print new line 
         bl      printf
 walk_check:
-        cmp     k_r, ROWS * COLS
-        b.lt    walk_body
+        cmp     k_r, ROWS * COLS//Check if printed whole maze
+        b.lt    walk_body//Loop back
 
 loop:
-        ldr     x0, =fmt_dir
+        ldr     x0, =fmt_dir//Print out input prompt 
         bl      printf
-        ldr     x0, =fmt_in
+        ldr     x0, =fmt_in//Get input 
         bl scanf
         ldr x27, [x1]
-        cmp x27, 'N'
+        cmp x27, 'N'//Find which direction
         b.eq north
         cmp x27, 'S'
         b.eq south
@@ -132,31 +132,31 @@ loop:
         b.eq east
         cmp x27, 'W'
         b.eq west
-        cmp x27, 'D'
+        cmp x27, 'D'//End game 
         b.eq doneGame
-        b loop
+        b loop//If other value, try again
 
 fossilCheck:
         mov x2, COLS
-        madd x1, py_r, x2, px_r
-        ldr w0, [grid_r, x1, lsl 2]
-        cmp w0, '.'
-        b.ne addFossil
+        madd x1, py_r, x2, px_r//Get offset
+        ldr w0, [grid_r, x1, lsl 2]//Get value of current player location
+        cmp w0, '.'//Check if not an empty space
+        b.ne addFossil//If not empty, then is fossil
       
-        b back
+        b back//Go back
 addFossil:
-        add f_r, f_r,  w0
-        ldr x0, =fmt_found
+        add f_r, f_r,  w0//Add to fossil collection
+        ldr x0, =fmt_found//Print out found message 
         bl printf
-        cmp f_r, 15
-        b.eq openExit
-        b back
+        cmp f_r, 15//If all fossils found 
+        b.eq openExit//Open the exit
+        b back//Go back
 openExit:
         mov w1, '.'
         mov x2, 3
-        str w1, [grid_r, x2, lsl 2]
+        str w1, [grid_r, x2, lsl 2]//Set exit to open space to open
 back:
-        cmp x27, 'N'
+        cmp x27, 'N'//Check which direction came from and go back to it
         b.eq north2
         cmp x27, 'S'
         b.eq south2
@@ -166,97 +166,98 @@ back:
         b.eq west2
 
 north:
-        sub py_r, py_r, 1
-        cmp py_r, 0
-        b.lt doneGame
+        sub py_r, py_r, 1//Move player location
+        cmp py_r, 0//Check if in through exit 
+        b.lt doneGame//If so, game is finished 
         mov x2, COLS
         madd x1, py_r, x2, px_r
-        ldr w0, [grid_r, x1, lsl 2]
-        cmp x0, '|'
-        b.eq nFix
-        b fossilCheck
+        ldr w0, [grid_r, x1, lsl 2]//Get current player location
+        cmp x0, '|'//If is a wall
+        b.eq nFix//Cancel out move
+        b fossilCheck//Check for fossil
 north2:
         mov x2, COLS
         mov w0, '.'
         add x3, py_r, 1
-        madd x1, x3, x2, px_r
-        str w0, [grid_r, x1, lsl 2]
+        madd x1, x3, x2, px_r//Get offset for prev player location
+        str w0, [grid_r, x1, lsl 2]//Change where player was to empty space 
         mov w0, 'x'
-        madd x1, py_r, x2, px_r
-        str w0, [grid_r, x1, lsl 2]
-        b addDone
+        madd x1, py_r, x2, px_r//Get offset for new player location
+        str w0, [grid_r, x1, lsl 2]//Change that to player marker 
+        b addDone//Loop back to print out new state of maze 
 
 nFix:
-        add py_r, py_r, 1
-        b loop
+        add py_r, py_r, 1//Revert movement
+        b loop//Loop back up
 
 south:
-        add py_r, py_r, 1
+        add py_r, py_r, 1//Move player location
         mov x2, COLS
         madd x1, py_r, x2, px_r
-        ldr w0, [grid_r, x1, lsl 2]
-        cmp w0, '|'
-        b.eq sFix
-        b fossilCheck
+        ldr w0, [grid_r, x1, lsl 2]//Get current player location
+        cmp w0, '|'//If is a wall
+        b.eq sFix//Cancel out move 
+        b fossilCheck//Check for fossil
 south2:
         mov x2, COLS
         mov w0, '.'
         sub x3, py_r, 1
-        madd x1, x3, x2, px_r
-        str w0, [grid_r, x1, lsl 2]
+        madd x1, x3, x2, px_r//Get offset for prev player location
+        str w0, [grid_r, x1, lsl 2]//Change where player was to an empty space 
         mov w0, 'x'
-        madd x1, py_r, x2, px_r
-        str w0, [grid_r, x1, lsl 2]
-        b addDone
+        madd x1, py_r, x2, px_r//Get offset for current player location
+        str w0, [grid_r, x1, lsl 2]//Change that to player marker 
+        b addDone//Loop back to print out new state of maze
 sFix:
-        sub py_r, py_r, 1
-        b loop
+        sub py_r, py_r, 1//Revert movement 
+        b loop//Loop back up
 east:
-        add px_r, px_r, 1
+        add px_r, px_r, 1//Move player location
         mov x2, COLS
         madd x1, py_r, x2, px_r
-        ldr w0, [grid_r, x1, lsl 2]
-        cmp x0, '|'
-        b.eq eFix
-        b fossilCheck
+        ldr w0, [grid_r, x1, lsl 2]//Get current player location
+        cmp x0, '|'//If is a wall
+        b.eq eFix//Cancel out move
+        b fossilCheck//Check for fossil
 east2:
         mov x2, COLS
         mov w0, '.'
         sub x3, px_r, 1
-        madd x1, py_r, x2, x3
-        str w0, [grid_r, x1, lsl 2]
+        madd x1, py_r, x2, x3//Get offset for prev player location
+        str w0, [grid_r, x1, lsl 2]//Change where player was to an empty space 
         mov w0, 'x'
-        madd x1, py_r, x2, px_r
-        str w0, [grid_r, x1, lsl 2]
-        b addDone
+        madd x1, py_r, x2, px_r//Get offset for current player location
+        str w0, [grid_r, x1, lsl 2]//Change that to player marker 
+        b addDone//Loop back to print out new state of maze 
 eFix:
-        sub px_r, px_r, 1
-        b loop
+        sub px_r, px_r, 1//Revert movment 
+        b loop//Loop back
 west:
-        sub px_r, px_r, 1
+        sub px_r, px_r, 1//Move player location
         mov x2, COLS
         madd x1, py_r, x2, px_r
-        ldr w0, [grid_r, x1, lsl 2]
-        cmp x0, '|'
-        b.eq wFix
-        b fossilCheck
+        ldr w0, [grid_r, x1, lsl 2]//Get current player location
+        cmp x0, '|'//If is a wall
+        b.eq wFix//Cancel out move
+        b fossilCheck//Check for fossil
 west2:
         mov x2, COLS
         mov w0, '.'
         add x3, px_r, 1
-        madd x1, py_r, x2, x3
-        str w0, [grid_r, x1, lsl 2]
+        madd x1, py_r, x2, x3//Get offset for prev player location
+        str w0, [grid_r, x1, lsl 2]//Change were player was to an empty space
         mov w0, 'x'
-        madd x1, py_r, x2, px_r
-        str w0, [grid_r, x1, lsl 2]
-        b addDone
+        madd x1, py_r, x2, px_r//Get offset for current player location
+        str w0, [grid_r, x1, lsl 2]//Change that to player marker 
+        b addDone//Loop back to print out new state of maze
 wFix:
-        add px_r, px_r, 1
-        b loop
+        add px_r, px_r, 1//Revert movement 
+        b loop//Loop back up
 
 
 
 doneGame:
-        mov     w0, 0
+        mov     w0, 0//Finish game and return 
         ldp     fp, lr, [sp], 16
-        ret
+        ret 
+        
