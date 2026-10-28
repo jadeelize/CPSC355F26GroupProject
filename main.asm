@@ -68,7 +68,10 @@ addWall:
         b addDone
 
 addDone:
-
+        mov w0, 'x'
+         mov x2, COLS
+        madd x1, py_r, x2, px_r
+        str w0, [grid_r, x1, lsl 2]
         add     col_r, col_r, 1
 col_check:
         cmp     col_r, COLS
@@ -118,33 +121,79 @@ loop:
 
 north:
         sub py_r, py_r, 1
-        cmp py_r, 0
-        b.ne loop
+        mov x2, COLS
+        madd x1, py_r, x2, px_r
+        ldr w0, [grid_r, x1, lsl 2]
+        cmp x0, '|'
+        b.eq nFix
+        mov w0, '.'
+        add x3, py_r, 1
+        madd x1, x3, x2, px_r
+        str w0, [grid_r, x1, lsl 2]
+        mov w0, 'x'
+        madd x1, py_r, x2, px_r
+        str w0, [grid_r, x1, lsl 2]
+        b addDone
+
+nFix:
         add py_r, py_r, 1
         b loop
 
 south:
         add py_r, py_r, 1
-        subs x1, ROWS, 1
-        cmp py_r, x1
-        b.ne loop
+        mov x2, COLS
+        madd x1, py_r, x2, px_r
+        ldr w0, [grid_r, x1, lsl 2]
+        cmp w0, '|'
+        b.eq sFix
+        mov w0, '.'
+        sub x3, py_r, 1
+        madd x1, x3, x2, px_r
+        str w0, [grid_r, x1, lsl 2]
+        mov w0, 'x'
+        madd x1, py_r, x2, px_r
+        str w0, [grid_r, x1, lsl 2]
+        b addDone
+sFix:
         sub py_r, py_r, 1
         b loop
 east:
         add px_r, px_r, 1
-        subs x1, COLS, 1
-        cmp px_r, x1
-        b.ne loop
+        mov x2, COLS
+        madd x1, py_r, x2, px_r
+        ldr w0, [grid_r, x1, lsl 2]
+        cmp x0, '|'
+        b.eq eFix
+        mov w0, '.'
+        sub x3, px_r, 1
+        madd x1, py_r, x2, x3
+        str w0, [grid_r, x1, lsl 2]
+        mov w0, 'x'
+        madd x1, py_r, x2, px_r
+        str w0, [grid_r, x1, lsl 2]
+        b addDone
+eFix:
         sub px_r, px_r, 1
         b loop
 west:
         sub px_r, px_r, 1
-        cmp px_r, 0
-        b.ne loop
+        mov x2, COLS
+        madd x1, py_r, x2, px_r
+        ldr w0, [grid_r, x1, lsl 2]
+        cmp x0, '|'
+        b.eq wFix
+        mov w0, '.'
+        add x3, px_r, 1
+        madd x1, py_r, x2, x3
+        str w0, [grid_r, x1, lsl 2]
+        mov w0, 'x'
+        madd x1, py_r, x2, px_r
+        str w0, [grid_r, x1, lsl 2]
+        b addDone
+wFix:
         add px_r, px_r, 1
         b loop
 
-movePlayer:
 
 
 doneGame:
