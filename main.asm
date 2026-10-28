@@ -36,6 +36,8 @@ main:
         mov py_r, 1
         ldr     grid_r, =grid//Get location of the maze 
 
+        //INTRO TEXT GOES HERE 
+
         mov     row_r, 0//Start at row 0
         b       row_check
 row_body:
@@ -82,6 +84,8 @@ fossilInsert:
         mov w1, 8//Forth fossil value
         mov x2, 31//Location of forth fossil
         str w1, [grid_r, x2, lsl 2]//Change that spot in memory 
+
+        //ADDING INTERIOR WALLS GOES HERE PROBABLY 
 
 addDone:
         mov w0, 'x'//Value for player marker
@@ -257,7 +261,10 @@ wFix:
 
 
 doneGame:
+
+        //ENDING TEXT GOES HERE
+
         mov     w0, 0//Finish game and return 
         ldp     fp, lr, [sp], 16
         ret 
-        
+             
