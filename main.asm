@@ -7,6 +7,7 @@ define(row_r, w22)
 define(col_r, w23)
 define(px_r, w24)
 define(py_r, w25)
+define(f_r, w26)
 
 define(ROWS, 5)
 define(COLS, 5)
@@ -69,7 +70,7 @@ addWall:
 
 addDone:
         mov w0, 'x'
-         mov x2, COLS
+        mov x2, COLS
         madd x1, py_r, x2, px_r
         str w0, [grid_r, x1, lsl 2]
         add     col_r, col_r, 1
@@ -107,17 +108,37 @@ loop:
         bl      printf
         ldr     x0, =fmt_in
         bl scanf
-        ldr x26, [x1]
-        cmp x26, 'N'
+        ldr x27, [x1]
+        cmp x27, 'N'
         b.eq north
-        cmp x26, 'S'
+        cmp x27, 'S'
         b.eq south
-        cmp x26, 'E'
+        cmp x27, 'E'
         b.eq east
-        cmp x26, 'W'
+        cmp x27, 'W'
         b.eq west
-        cmp x26, 'D'
+        cmp x27, 'D'
         b.eq doneGame
+        b loop
+
+fossilCheck:
+        mov x2, COLS
+        madd x1, py_r, x2, px_r
+        ldr w0, [grid_r, x1, lsl 2]
+        cmp w0, '.'
+        b.ne addFossil
+        b back
+addFossil:
+        add f_r, f_r,  w0
+back:
+        cmp x27, 'N'
+        b.eq north2
+        cmp x27, 'S'
+        b.eq south2
+        cmp x27, 'E'
+        b.eq east2
+        cmp x27, 'W'
+        b.eq west2
 
 north:
         sub py_r, py_r, 1
@@ -126,6 +147,8 @@ north:
         ldr w0, [grid_r, x1, lsl 2]
         cmp x0, '|'
         b.eq nFix
+        b fossilCheck
+north2:
         mov w0, '.'
         add x3, py_r, 1
         madd x1, x3, x2, px_r
@@ -146,6 +169,8 @@ south:
         ldr w0, [grid_r, x1, lsl 2]
         cmp w0, '|'
         b.eq sFix
+        b fossilCheck
+south2:
         mov w0, '.'
         sub x3, py_r, 1
         madd x1, x3, x2, px_r
@@ -164,6 +189,8 @@ east:
         ldr w0, [grid_r, x1, lsl 2]
         cmp x0, '|'
         b.eq eFix
+        b fossilCheck
+east2:
         mov w0, '.'
         sub x3, px_r, 1
         madd x1, py_r, x2, x3
@@ -182,6 +209,8 @@ west:
         ldr w0, [grid_r, x1, lsl 2]
         cmp x0, '|'
         b.eq wFix
+        b fossilCheck
+west2:
         mov w0, '.'
         add x3, px_r, 1
         madd x1, py_r, x2, x3
