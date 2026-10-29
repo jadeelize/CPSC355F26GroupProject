@@ -18,11 +18,14 @@ fmt_cell:   .string "%4d"//Strings for input and output
 fmt_nl: .string "\n"
 fmt_dir: .string "Pick a direction to move (N/S/E/W)\n"
 fmt_found: .string "You found a fossil!\n"
+
 fmt_in: .string "%s"
 
 .bss
 .align 4
 n_m: .skip 4
+n2_m: .skip 4
+
 grid:       .skip ROWS * COLS * 4     //Space for the maze    
 
 .text
@@ -34,6 +37,7 @@ main:
 
         mov px_r, 1//Player starting location
         mov py_r, 1
+        mov f_r, 0
         ldr     grid_r, =grid//Get location of the maze 
 
         //INTRO TEXT GOES HERE 
@@ -49,15 +53,15 @@ col_body:
        // mov     w11, 10
         cmp row_r, 0//If at the top edge
         b.eq addWall//Add a wall
-        mov x0, ROWS
-        sub x1, x0, 1
-        cmp row_r, x1//If at the bottom edge
+        mov w0, ROWS
+        sub w1, w0, 1
+        cmp row_r, w1//If at the bottom edge
         b.eq addWall//Add a wall
         cmp col_r, 0//If at the left edge 
         b.eq addWall//Add a wall 
-        mov x0, COLS
-        sub x1, x0, 1
-        cmp col_r, x1//If at the right edge
+        mov w0, COLS
+        sub w1, w0, 1
+        cmp col_r, w1//If at the right edge
         b.eq addWall//Add a wall
         b addSpace//Otherwise add a empty space 
 addSpace:
@@ -89,9 +93,9 @@ fossilInsert:
 
 addDone:
         mov w0, 'x'//Value for player marker
-        mov x2, COLS
-        madd x1, py_r, x2, px_r//Get offset for current player location
-        str w0, [grid_r, x1, lsl 2]//Change that spot in memory
+        mov w2, COLS
+        madd w1, py_r, w2, px_r//Get offset for current player location
+        str w0, [grid_r, w1, sxtw 2]//Change that spot in memory
         add     col_r, col_r, 1
 col_check:
         cmp     col_r, COLS//Check if reached the end of the maze
@@ -126,8 +130,10 @@ loop:
         ldr     x0, =fmt_dir//Print out input prompt 
         bl      printf
         ldr     x0, =fmt_in//Get input 
+        ldr     x1, =n_m
         bl scanf
-        ldr x27, [x1]
+        ldr x9, =n_m
+        ldr x27, [x9]
         cmp x27, 'N'//Find which direction
         b.eq north
         cmp x27, 'S'
@@ -141,15 +147,15 @@ loop:
         b loop//If other value, try again
 
 fossilCheck:
-        mov x2, COLS
-        madd x1, py_r, x2, px_r//Get offset
-        ldr w0, [grid_r, x1, lsl 2]//Get value of current player location
-        cmp w0, '.'//Check if not an empty space
+        mov w2, COLS
+        madd w1, py_r, w2, px_r//Get offset
+        ldr w28, [grid_r, w1, sxtw 2]//Get value of current player location
+        cmp w28, '.'//Check if not an empty space
         b.ne addFossil//If not empty, then is fossil
       
         b back//Go back
 addFossil:
-        add f_r, f_r,  w0//Add to fossil collection
+        add f_r, f_r,  w28//Add to fossil collection
         ldr x0, =fmt_found//Print out found message 
         bl printf
         cmp f_r, 15//If all fossils found 
@@ -173,21 +179,21 @@ north:
         sub py_r, py_r, 1//Move player location
         cmp py_r, 0//Check if in through exit 
         b.lt doneGame//If so, game is finished 
-        mov x2, COLS
-        madd x1, py_r, x2, px_r
-        ldr w0, [grid_r, x1, lsl 2]//Get current player location
-        cmp x0, '|'//If is a wall
+        mov w2, COLS
+        madd w1, py_r, w2, px_r
+        ldr w0, [grid_r, w1, sxtw 2]//Get current player location
+        cmp w0, '|'//If is a wall
         b.eq nFix//Cancel out move
         b fossilCheck//Check for fossil
 north2:
-        mov x2, COLS
+        mov w2, COLS
         mov w0, '.'
-        add x3, py_r, 1
-        madd x1, x3, x2, px_r//Get offset for prev player location
-        str w0, [grid_r, x1, lsl 2]//Change where player was to empty space 
+        add w3, py_r, 1
+        madd w1, w3, w2, px_r//Get offset for prev player location
+        str w0, [grid_r, w1, sxtw 2]//Change where player was to empty space 
         mov w0, 'x'
-        madd x1, py_r, x2, px_r//Get offset for new player location
-        str w0, [grid_r, x1, lsl 2]//Change that to player marker 
+        madd w1, py_r, w2, px_r//Get offset for new player location
+        str w0, [grid_r, w1, sxtw 2]//Change that to player marker 
         b addDone//Loop back to print out new state of maze 
 
 nFix:
@@ -196,63 +202,63 @@ nFix:
 
 south:
         add py_r, py_r, 1//Move player location
-        mov x2, COLS
-        madd x1, py_r, x2, px_r
-        ldr w0, [grid_r, x1, lsl 2]//Get current player location
+        mov w2, COLS
+        madd w1, py_r, w2, px_r
+        ldr w0, [grid_r, w1, sxtw 2]//Get current player location
         cmp w0, '|'//If is a wall
         b.eq sFix//Cancel out move 
         b fossilCheck//Check for fossil
 south2:
-        mov x2, COLS
+        mov w2, COLS
         mov w0, '.'
-        sub x3, py_r, 1
-        madd x1, x3, x2, px_r//Get offset for prev player location
-        str w0, [grid_r, x1, lsl 2]//Change where player was to an empty space 
+        sub w3, py_r, 1
+        madd w1, w3, w2, px_r//Get offset for prev player location
+        str w0, [grid_r, w1, sxtw 2]//Change where player was to an empty space 
         mov w0, 'x'
-        madd x1, py_r, x2, px_r//Get offset for current player location
-        str w0, [grid_r, x1, lsl 2]//Change that to player marker 
+        madd w1, py_r, w2, px_r//Get offset for current player location
+        str w0, [grid_r, w1, sxtw 2]//Change that to player marker 
         b addDone//Loop back to print out new state of maze
 sFix:
         sub py_r, py_r, 1//Revert movement 
         b loop//Loop back up
 east:
         add px_r, px_r, 1//Move player location
-        mov x2, COLS
-        madd x1, py_r, x2, px_r
-        ldr w0, [grid_r, x1, lsl 2]//Get current player location
-        cmp x0, '|'//If is a wall
+        mov w2, COLS
+        madd w1, py_r, w2, px_r
+        ldr w0, [grid_r, w1, sxtw 2]//Get current player location
+        cmp w0, '|'//If is a wall
         b.eq eFix//Cancel out move
         b fossilCheck//Check for fossil
 east2:
-        mov x2, COLS
+        mov w2, COLS
         mov w0, '.'
-        sub x3, px_r, 1
-        madd x1, py_r, x2, x3//Get offset for prev player location
-        str w0, [grid_r, x1, lsl 2]//Change where player was to an empty space 
+        sub w3, px_r, 1
+        madd w1, py_r, w2, w3//Get offset for prev player location
+        str w0, [grid_r, w1, sxtw 2]//Change where player was to an empty space 
         mov w0, 'x'
-        madd x1, py_r, x2, px_r//Get offset for current player location
-        str w0, [grid_r, x1, lsl 2]//Change that to player marker 
+        madd w1, py_r, w2, px_r//Get offset for current player location
+        str w0, [grid_r, w1, sxtw 2]//Change that to player marker 
         b addDone//Loop back to print out new state of maze 
 eFix:
         sub px_r, px_r, 1//Revert movment 
         b loop//Loop back
 west:
         sub px_r, px_r, 1//Move player location
-        mov x2, COLS
-        madd x1, py_r, x2, px_r
-        ldr w0, [grid_r, x1, lsl 2]//Get current player location
-        cmp x0, '|'//If is a wall
-        b.eq wFix//Cancel out move
+        mov w2, COLS
+        madd w1, py_r, w2, px_r
+        ldr w0, [grid_r, w1, sxtw 2]//Get current player location
+        cmp w0, '|'//If is a wall
+        b.eq wFix//Cancel ouSt move
         b fossilCheck//Check for fossil
 west2:
-        mov x2, COLS
+        mov w2, COLS
         mov w0, '.'
-        add x3, px_r, 1
-        madd x1, py_r, x2, x3//Get offset for prev player location
-        str w0, [grid_r, x1, lsl 2]//Change were player was to an empty space
+        add w3, px_r, 1
+        madd w1, py_r, w2, w3//Get offset for prev player location
+        str w0, [grid_r, w1, sxtw 2]//Change were player was to an empty space
         mov w0, 'x'
-        madd x1, py_r, x2, px_r//Get offset for current player location
-        str w0, [grid_r, x1, lsl 2]//Change that to player marker 
+        madd w1, py_r, w2, px_r//Get offset for current player location
+        str w0, [grid_r, w1, sxtw 2]//Change that to player marker 
         b addDone//Loop back to print out new state of maze
 wFix:
         add px_r, px_r, 1//Revert movement 
