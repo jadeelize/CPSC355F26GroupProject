@@ -50,7 +50,6 @@ row_body:
 col_body:
         mov     w9, COLS
         madd    w10, row_r, w9, col_r//Get offset       
-       // mov     w11, 10
         cmp row_r, 0//If at the top edge
         b.eq addWall//Add a wall
         mov w0, ROWS
@@ -66,12 +65,12 @@ col_body:
         b addSpace//Otherwise add a empty space 
 addSpace:
         mov w1, '.'//Character for empty space
-        str     w1, [grid_r, w10, SXTW 2]//Change that spot in memory
+        str     w1, [grid_r, w10, sxtw 2]//Change that spot in memory
         b fossilInsert
 
 addWall:
         mov w1, '|'//Character for wall
-        str     w1, [grid_r, w10, SXTW 2]//Change that spot in memory
+        str     w1, [grid_r, w10, sxtw 2]//Change that spot in memory
         b fossilInsert
 
 fossilInsert:
@@ -263,8 +262,6 @@ west2:
 wFix:
         add px_r, px_r, 1//Revert movement 
         b loop//Loop back up
-
-
 
 doneGame:
 
