@@ -14,7 +14,7 @@ define(COLS, 7)
      
 
 .data
-fmt_cell:   .string "%4d"//Strings for input and output 
+fmt_cell:   .string "%4c"//Strings for input and output 
 fmt_nl: .string "\n"
 fmt_dir: .string "Pick a direction to move (N/S/E/W)\n"
 fmt_found: .string "You found a fossil!\n"
