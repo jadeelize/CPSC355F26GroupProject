@@ -11,6 +11,7 @@ define(f_r, w26)
 
 define(ROWS, 7)//Size of the maze 
 define(COLS, 7)
+define(FOSSILTOTAL, 15)
      
 
 .data
@@ -169,7 +170,7 @@ addFossil:
         add f_r, f_r,  w28//Add to fossil collection
         ldr x0, =fmt_found//Print out found message 
         bl printf
-        cmp f_r, 15//If all fossils found 
+        cmp f_r, FOSSILTOTAL//If all fossils found 
         b.eq openExit//Open the exit
         b back//Go back
 
