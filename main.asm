@@ -172,6 +172,8 @@ addFossil:
         cmp f_r, 15//If all fossils found 
         b.eq openExit//Open the exit
         b back//Go back
+
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ENCOUNTER CODE STARTS HERE!! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 encounter:
         ldr x0, =fmt_encounter//Encounter code here 
         bl printf 
