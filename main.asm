@@ -18,6 +18,7 @@ fmt_cell:   .string "%4c"//Strings for input and output
 fmt_nl: .string "\n"
 fmt_dir: .string "Pick a direction to move (N/S/E/W)\n"
 fmt_found: .string "You found a fossil!\n"
+fmt_encounter: .string "ENCOUNTER\n"
 
 fmt_in: .string "%s"
 
@@ -87,6 +88,9 @@ fossilInsert:
         mov w1, 8//Forth fossil value
         mov x2, 31//Location of forth fossil
         str w1, [grid_r, x2, lsl 2]//Change that spot in memory 
+        mov w1, 'E'//Forth fossil value
+        mov x2, 40//Location of forth fossil
+        str w1, [grid_r, x2, lsl 2]//Change that spot in memory 
 
         //ADDING INTERIOR WALLS GOES HERE PROBABLY 
 
@@ -110,7 +114,13 @@ row_check:
         b       walk_check//Check if finished printing 
 walk_body:
         ldr     x0, =fmt_cell
-        ldr     w1, [ptr_r], 4   //Get the value of that location          
+        ldr     w1, [ptr_r], 4   //Get the value of that location   
+        cmp w1, 'E'
+        b.eq floor
+        b notFloor
+floor:
+        mov w1, '.'
+notFloor:      
         bl      printf//Print it out
         add     k_r, k_r, 1//Current tally
 
@@ -150,7 +160,9 @@ fossilCheck:
         madd w1, py_r, w2, px_r//Get offset
         ldr w28, [grid_r, w1, sxtw 2]//Get value of current player location
         cmp w28, '.'//Check if not an empty space
-        b.ne addFossil//If not empty, then is fossil
+        b.lt addFossil//If not empty, then is fossil
+        cmp w28, 'E'
+        b.eq encounter
       
         b back//Go back
 addFossil:
@@ -160,6 +172,11 @@ addFossil:
         cmp f_r, 15//If all fossils found 
         b.eq openExit//Open the exit
         b back//Go back
+encounter:
+        ldr x0, =fmt_encounter//Encounter code here 
+        bl printf 
+        b back
+
 openExit:
         mov w1, '.'
         mov x2, 3
