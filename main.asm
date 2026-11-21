@@ -9,8 +9,9 @@ define(px_r, w24)
 define(py_r, w25)
 define(f_r, w26)
 
-define(ROWS, 7)//Size of the maze 
-define(COLS, 7)
+//Size of the maze 
+define(ROWS, 11)
+define(COLS, 11)
 define(FOSSILTOTAL, 15)
      
 
@@ -22,6 +23,23 @@ fmt_found: .string "You found a fossil!\n"
 fmt_encounter: .string "ENCOUNTER\n"
 
 fmt_in: .string "%s"
+
+horizontalWalls:
+    .word 2, 1, 2
+    .word 2, 6, 8
+    .word 4, 2, 3
+    .word 4, 6, 8
+    .word 6, 4, 6
+    .word 8, 2, 4
+    .word 8, 6, 7
+    .word 10, 1, 2
+
+verticalWalls:
+    .word 2, 6, 7
+    .word 4, 2, 5
+    .word 6, 1, 1
+    .word 6, 5, 5
+    .word 8, 6, 10
 
 .bss
 .align 4
@@ -51,49 +69,108 @@ row_body:
         b       col_check
 col_body:
         mov     w9, COLS
-        madd    w10, row_r, w9, col_r//Get offset       
+        madd    w10, row_r, w9, col_r//Get offset  
+
+        // Upper boundary     
         cmp row_r, 0//If at the top edge
-        b.eq addWall//Add a wall
+        b.eq addHorizontalWall//Add a wall
+
+        // Lower boundary
         mov w0, ROWS
         sub w1, w0, 1
         cmp row_r, w1//If at the bottom edge
-        b.eq addWall//Add a wall
+        b.eq addHorizontalWall//Add a wall
+
+        // Left boundary
         cmp col_r, 0//If at the left edge 
-        b.eq addWall//Add a wall 
+        b.eq addVerticalWall//Add a wall 
+
+        // Right boundary
         mov w0, COLS
         sub w1, w0, 1
         cmp col_r, w1//If at the right edge
-        b.eq addWall//Add a wall
+        b.eq addVerticalWall//Add a wall
+
+
+        ldr x11, =horizontalWalls 
+        ldr x12, =verticalWalls 
+        mov w13, 0 // array counter
+        mov w14, 0 // array counter
+        // Inner horizontal walls
+        innerHorizontalWalls:
+            cmp w13, 8 // when array counter >= number of horizontal walls, add vertical walls
+            b.ge innerVerticalWalls
+
+            ldr w15, [x11] // row number
+            ldr w16, [x11, 4] // starting column number
+            ldr w17, [x11, 8] // ending column number
+
+            cmp row_r, w15
+            b.ne nextHorizontalWall 
+            cmp col_r, w16
+            b.lt nextHorizontalWall
+            cmp col_r, w17
+            b.le addHorizontalWall
+        nextHorizontalWall:
+            add x11, x11, 12 // check next horizontal wall position
+            add w13, w13, 1 // increment array counter by 1
+            b innerHorizontalWalls
+            
+        // Inner vertical walls
+        innerVerticalWalls:
+            cmp w14, 5 // when array counter >= number of vertical  walls, all walls are added
+            b.ge addSpace
+
+            ldr w15, [x12] // column number
+            ldr w16, [x12, 4] // starting row number
+            ldr w17, [x12, 8] // ending row number
+
+            cmp col_r, w15
+            b.ne nextVerticalWall
+            cmp row_r, w16
+            b.lt nextVerticalWall
+            cmp row_r, w17
+            b.le addVerticalWall
+        nextVerticalWall:
+            add x12, x12, 12
+            add w14, w14, 1
+            b innerVerticalWalls
+
         b addSpace//Otherwise add a empty space 
+
 addSpace:
         mov w1, '.'//Character for empty space
         str     w1, [grid_r, w10, sxtw 2]//Change that spot in memory
         b fossilInsert
 
-addWall:
-        mov w1, '|'//Character for wall
+addVerticalWall:
+        mov w1, '|'//Character for vertical wall
+        str     w1, [grid_r, w10, sxtw 2]//Change that spot in memory
+        b fossilInsert
+
+addHorizontalWall:
+        mov w1, '-'//Character for horzontal wall
         str     w1, [grid_r, w10, sxtw 2]//Change that spot in memory
         b fossilInsert
 
 fossilInsert:
         //All fossil values are powers of 2 so can be used as flags 
         mov w1, 1//First fossil value
-        mov x2, 15//Location of first fossil
+        mov x2, 18//Location of first fossil
         str w1, [grid_r, x2, lsl 2]//Change that spot in memory
         mov w1, 2//Second fossil value
-        mov x2, 18//Location of second fossil
+        mov x2, 60//Location of second fossil
         str w1, [grid_r, x2, lsl 2]//Change that spot in memory
         mov w1, 4//Third fossil value
-        mov x2, 25//Location of the thrid fossil
+        mov x2, 63//Location of the thrid fossil
         str w1, [grid_r, x2, lsl 2]//Change that spot in memory
         mov w1, 8//Forth fossil value
-        mov x2, 31//Location of forth fossil
+        mov x2, 101//Location of forth fossil
         str w1, [grid_r, x2, lsl 2]//Change that spot in memory 
         mov w1, 'E'//Forth fossil value
-        mov x2, 40//Location of forth fossil
+        mov x2, 101//Location of forth fossil
         str w1, [grid_r, x2, lsl 2]//Change that spot in memory 
 
-        //ADDING INTERIOR WALLS GOES HERE PROBABLY 
 
 addDone:
         mov w0, 'x'//Value for player marker
