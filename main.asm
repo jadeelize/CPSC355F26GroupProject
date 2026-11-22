@@ -139,17 +139,17 @@ col_body:
         b addSpace//Otherwise add a empty space 
 
 addSpace:
-        mov w1, '.'//Character for empty space
+        mov w1, '-'//Character for empty space
         str     w1, [grid_r, w10, sxtw 2]//Change that spot in memory
         b fossilInsert
 
 addVerticalWall:
-        mov w1, '|'//Character for vertical wall
+        mov w1, '#'//Character for vertical wall
         str     w1, [grid_r, w10, sxtw 2]//Change that spot in memory
         b fossilInsert
 
 addHorizontalWall:
-        mov w1, '-'//Character for horzontal wall
+        mov w1, '#'//Character for horzontal wall
         str     w1, [grid_r, w10, sxtw 2]//Change that spot in memory
         b fossilInsert
 
@@ -197,7 +197,7 @@ walk_body:
         b.eq floor
         b notFloor
 floor:
-        mov w1, '.'
+        mov w1, '-'
 notFloor:      
         bl      printf//Print it out
         add     k_r, k_r, 1//Current tally
@@ -237,7 +237,7 @@ fossilCheck:
         mov w2, COLS
         madd w1, py_r, w2, px_r//Get offset
         ldr w28, [grid_r, w1, sxtw 2]//Get value of current player location
-        cmp w28, '.'//Check if not an empty space
+        cmp w28, '-'//Check if not an empty space
         b.lt addFossil//If not empty, then is fossil
         cmp w28, 'E'
         b.eq encounter
@@ -258,7 +258,7 @@ encounter:
         b back
 
 openExit:
-        mov w1, '.'
+        mov w1, '-'
         mov x2, 3
         str w1, [grid_r, x2, lsl 2]//Set exit to open space to open
 back:
@@ -278,12 +278,12 @@ north:
         mov w2, COLS
         madd w1, py_r, w2, px_r
         ldr w0, [grid_r, w1, sxtw 2]//Get current player location
-        cmp w0, '|'//If is a wall
+        cmp w0, '#'//If is a wall
         b.eq nFix//Cancel out move
         b fossilCheck//Check for fossil
 north2:
         mov w2, COLS
-        mov w0, '.'
+        mov w0, '-'
         add w3, py_r, 1
         madd w1, w3, w2, px_r//Get offset for prev player location
         str w0, [grid_r, w1, sxtw 2]//Change where player was to empty space 
@@ -301,12 +301,12 @@ south:
         mov w2, COLS
         madd w1, py_r, w2, px_r
         ldr w0, [grid_r, w1, sxtw 2]//Get current player location
-        cmp w0, '|'//If is a wall
+        cmp w0, '#'//If is a wall
         b.eq sFix//Cancel out move 
         b fossilCheck//Check for fossil
 south2:
         mov w2, COLS
-        mov w0, '.'
+        mov w0, '-'
         sub w3, py_r, 1
         madd w1, w3, w2, px_r//Get offset for prev player location
         str w0, [grid_r, w1, sxtw 2]//Change where player was to an empty space 
@@ -322,12 +322,12 @@ east:
         mov w2, COLS
         madd w1, py_r, w2, px_r
         ldr w0, [grid_r, w1, sxtw 2]//Get current player location
-        cmp w0, '|'//If is a wall
+        cmp w0, '#'//If is a wall
         b.eq eFix//Cancel out move
         b fossilCheck//Check for fossil
 east2:
         mov w2, COLS
-        mov w0, '.'
+        mov w0, '-'
         sub w3, px_r, 1
         madd w1, py_r, w2, w3//Get offset for prev player location
         str w0, [grid_r, w1, sxtw 2]//Change where player was to an empty space 
@@ -343,12 +343,12 @@ west:
         mov w2, COLS
         madd w1, py_r, w2, px_r
         ldr w0, [grid_r, w1, sxtw 2]//Get current player location
-        cmp w0, '|'//If is a wall
+        cmp w0, '#'//If is a wall
         b.eq wFix//Cancel ouSt move
         b fossilCheck//Check for fossil
 west2:
         mov w2, COLS
-        mov w0, '.'
+        mov w0, '-'
         add w3, px_r, 1
         madd w1, py_r, w2, w3//Get offset for prev player location
         str w0, [grid_r, w1, sxtw 2]//Change were player was to an empty space
