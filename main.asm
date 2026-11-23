@@ -18,7 +18,7 @@ define(FOSSILTOTAL, 15)
 .data
 fmt_cell:   .string "%4c"//Strings for input and output 
 fmt_nl: .string "\n"
-fmt_dir: .string "Pick a direction to move (N/S/E/W)\n"
+fmt_dir: .string "Pick a direction to move (W/A/S/D)\n"
 fmt_found: .string "You found a fossil!\n"
 fmt_encounter: .string "ENCOUNTER\n"
 
@@ -221,15 +221,15 @@ loop:
         bl scanf
         ldr x9, =n_m
         ldr x27, [x9]
-        cmp x27, 'N'//Find which direction
+        cmp x27, 'W'//Find which direction
         b.eq north
         cmp x27, 'S'
         b.eq south
-        cmp x27, 'E'
+        cmp x27, 'D'
         b.eq east
-        cmp x27, 'W'
+        cmp x27, 'A'
         b.eq west
-        cmp x27, 'D'//End game 
+        cmp x27, 'E'//End game 
         b.eq doneGame
         b loop//If other value, try again
 
@@ -262,13 +262,13 @@ openExit:
         mov x2, 3
         str w1, [grid_r, x2, lsl 2]//Set exit to open space to open
 back:
-        cmp x27, 'N'//Check which direction came from and go back to it
+        cmp x27, 'W'//Check which direction came from and go back to it
         b.eq north2
         cmp x27, 'S'
         b.eq south2
-        cmp x27, 'E'
+        cmp x27, 'D'
         b.eq east2
-        cmp x27, 'W'
+        cmp x27, 'A'
         b.eq west2
 
 north:
@@ -368,3 +368,4 @@ doneGame:
         ldp     fp, lr, [sp], 16
         ret 
              
+
