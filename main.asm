@@ -167,9 +167,9 @@ fossilInsert:
         mov w1, 8//Forth fossil value
         mov x2, 101//Location of forth fossil
         str w1, [grid_r, x2, lsl 2]//Change that spot in memory 
-        mov w1, 'E'//Forth fossil value
-        mov x2, 101//Location of forth fossil
-        str w1, [grid_r, x2, lsl 2]//Change that spot in memory 
+        // mov w1, 16//Forth fossil value
+        // mov x2, 101//Location of forth fossil
+        // str w1, [grid_r, x2, lsl 2]//Change that spot in memory 
 
 
 addDone:
@@ -368,4 +368,3 @@ doneGame:
         ldp     fp, lr, [sp], 16
         ret 
              
-
