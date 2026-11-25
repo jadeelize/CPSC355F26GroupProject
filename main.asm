@@ -12,14 +12,14 @@ define(f_r, w26)
 //Size of the maze 
 define(ROWS, 11)
 define(COLS, 11)
-define(FOSSILTOTAL, 15)
+define(FOSSILTOTAL, 4)
      
 
 .data
 fmt_cell:   .string "%4c"//Strings for input and output 
 fmt_nl: .string "\n"
-fmt_dir: .string "Pick a direction to move (N/S/E/W)\n"
-fmt_found: .string "You found a fossil!\n"
+fmt_dir: .string "Pick a direction to move (W/A/S/D)\n"
+fmt_found: .string "You found a fossil!\n\n"
 fmt_encounter: .string "ENCOUNTER\n"
 fmt_intro:
         .ascii "*************************************\n"
@@ -60,14 +60,18 @@ fmt_intro:
         .ascii "“I'm not sure. In the meantime, try to find the fossils.”\n\n"
         .ascii "I sigh. “Alright.”\n\n"
         .ascii "There's silence, and it seems like the old man has already left.\n\n"
-        .asciz "Great start.\n\n"
+        .ascii "Great start.\n\n"
+        .asciz "***\n\n"
 fmt_reveal:
-        .ascii "\nAfter picking up the final fossil, the old man’s voice reverberates throughout the temple. “Adventurer!”\n\n"
+        .ascii "***\n\n"
+        .ascii "After picking up the final fossil, the old man's voice reverberates throughout the temple. “Adventurer!”\n\n"
         .ascii "My head perks up. “Hello?”\n\n"
-        .ascii "“The entrance is at the north east!”\n\n"
+        .ascii "“The entrance is at the northwest!”\n\n"
         .ascii "“Got it!”\n\n"
+        .asciz "***\n\n"
 fmt_outro:
-        .ascii "\nThere it is.\n\n"
+        .ascii "***\n\n"
+        .ascii "There it is.\n\n"
         .ascii "In the middle of the moss-covered wall, a small hole focuses light into the temple. Beyond it, the old man waves at me. “Help me uncover the opening!”\n\n"
         .ascii "Turning off my flashlight, I get to work. It takes a moment to widen the hole enough for me to crawl through, but when I finally exit the temple, I revel in the fresh air.\n\n"
         .ascii "“Did you find all the fossils?”\n\n"
@@ -88,7 +92,7 @@ fmt_outro:
         .ascii "                 END                 \n"
         .asciz "*************************************\n\n"
 
-fmt_in: .string "%s"
+fmt_in: .string "%s\n"
 
 horizontalWalls:
     .word 2, 1, 2
@@ -225,18 +229,18 @@ fossilInsert:
         mov w1, 1//First fossil value
         mov x2, 18//Location of first fossil
         str w1, [grid_r, x2, lsl 2]//Change that spot in memory
-        mov w1, 2//Second fossil value
+        mov w1, 1//Second fossil value
         mov x2, 60//Location of second fossil
         str w1, [grid_r, x2, lsl 2]//Change that spot in memory
-        mov w1, 4//Third fossil value
+        mov w1, 1//Third fossil value
         mov x2, 63//Location of the thrid fossil
         str w1, [grid_r, x2, lsl 2]//Change that spot in memory
-        mov w1, 8//Forth fossil value
+        mov w1, 1//Forth fossil value
         mov x2, 101//Location of forth fossil
         str w1, [grid_r, x2, lsl 2]//Change that spot in memory 
-        mov w1, 'D'//Forth fossil value
-        mov x2, 101//Location of forth fossil
-        str w1, [grid_r, x2, lsl 2]//Change that spot in memory 
+        // mov w1, 16//Forth fossil value
+        // mov x2, 101//Location of forth fossil
+        // str w1, [grid_r, x2, lsl 2]//Change that spot in memory 
 
 
 addDone:
@@ -260,7 +264,7 @@ row_check:
 walk_body:
         ldr     x0, =fmt_cell
         ldr     w1, [ptr_r], 4   //Get the value of that location   
-        cmp w1, 'D'
+        cmp w1, 'E'
         b.eq floor
         b notFloor
 floor:
@@ -294,9 +298,9 @@ loop:
         b.eq south
         cmp x27, 'D'
         b.eq east
-        cmp x27, 'W'
+        cmp x27, 'A'
         b.eq west
-        cmp x27, 'D'//End game 
+        cmp x27, 'E'//End game 
         b.eq doneGame
         b loop//If other value, try again
 
@@ -306,7 +310,7 @@ fossilCheck:
         ldr w28, [grid_r, w1, sxtw 2]//Get value of current player location
         cmp w28, '-'//Check if not an empty space
         b.lt addFossil//If not empty, then is fossil
-        cmp w28, 'D'
+        cmp w28, 'E'
         b.eq encounter
       
         b back//Go back
@@ -338,7 +342,7 @@ back:
         b.eq south2
         cmp x27, 'D'
         b.eq east2
-        cmp x27, 'W'
+        cmp x27, 'A'
         b.eq west2
 
 north:
