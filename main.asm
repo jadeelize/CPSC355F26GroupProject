@@ -61,8 +61,13 @@ fmt_intro:
         .ascii "I sigh. “Alright.”\n\n"
         .ascii "There's silence, and it seems like the old man has already left.\n\n"
         .asciz "Great start.\n\n"
+fmt_reveal:
+        .ascii "\nAfter picking up the final fossil, the old man’s voice reverberates throughout the temple. “Adventurer!”\n\n"
+        .ascii "My head perks up. “Hello?”\n\n"
+        .ascii "“The entrance is at the north east!”\n\n"
+        .ascii "“Got it!”\n\n"
 fmt_outro:
-        .ascii "There it is.\n\n"
+        .ascii "\nThere it is.\n\n"
         .ascii "In the middle of the moss-covered wall, a small hole focuses light into the temple. Beyond it, the old man waves at me. “Help me uncover the opening!”\n\n"
         .ascii "Turning off my flashlight, I get to work. It takes a moment to widen the hole enough for me to crawl through, but when I finally exit the temple, I revel in the fresh air.\n\n"
         .ascii "“Did you find all the fossils?”\n\n"
@@ -81,7 +86,7 @@ fmt_outro:
         .ascii "One million dollars in cold, hard cash.\n\n\n"
         .ascii "*************************************\n"
         .ascii "                 END                 \n"
-        .asciz "*************************************\n\n\n"
+        .asciz "*************************************\n\n"
 
 fmt_in: .string "%s"
 
@@ -323,6 +328,9 @@ openExit:
         mov w1, '-'
         mov x2, 3
         str w1, [grid_r, x2, lsl 2]//Set exit to open space to open
+
+        ldr     x0, =fmt_reveal // Reveal exit text
+        bl      printf
 back:
         cmp x27, 'W'//Check which direction came from and go back to it
         b.eq north2
