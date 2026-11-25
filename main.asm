@@ -292,6 +292,14 @@ loop:
         bl scanf
         ldr x9, =n_m
         ldr x27, [x9]
+        
+        cmp x27, 90
+        b.gt lowerCase
+        b upperCase
+
+lowerCase:
+        sub x27, x27, 32 
+upperCase:
         cmp x27, 'W'//Find which direction
         b.eq north
         cmp x27, 'S'
