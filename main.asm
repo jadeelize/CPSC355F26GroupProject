@@ -223,22 +223,21 @@ addWall:
         b       fossilInsert
 
 fossilInsert:
-        // All fossil values are powers of 2 so can be used as flags 
         mov     w1, 1                           // First fossil value
         mov     x2, 18                          // Location of first fossil
         str     w1, [grid_r, x2, lsl 2]         // Change that spot in memory
+
         mov     w1, 1                           // Second fossil value
         mov     x2, 60                          // Location of second fossil
         str     w1, [grid_r, x2, lsl 2]         // Change that spot in memory
+
         mov     w1, 1                           // Third fossil value
-        mov     x2, 63                          // Location of the thrid fossil
+        mov     x2, 63                          // Location of the third fossil
         str     w1, [grid_r, x2, lsl 2]         // Change that spot in memory
-        mov     w1, 1                           // Forth fossil value
-        mov     x2, 101                         // Location of forth fossil
+
+        mov     w1, 1                           // Fourth fossil value
+        mov     x2, 101                         // Location of fourth fossil
         str     w1, [grid_r, x2, lsl 2]         // Change that spot in memory 
-        // mov     w1, 16                          // Forth fossil value
-        // mov     x2, 101                         // Location of forth fossil
-        // str     w1, [grid_r, x2, lsl 2]         // Change that spot in memory 
 
 addDone:
         mov     w0, 'x'                         // Value for player marker
@@ -296,11 +295,11 @@ loop:
         ldr     x27, [x9]
                 
         cmp     x27, 90
-        b.le    upperCase
+        b.le    uppercase
 
-        sub     x27, x27, 32 
+        sub     x27, x27, 32                    // Lowercase
 
-upperCase:
+uppercase:
         cmp     x27, 'W'                        // Find which direction
         b.eq    north
         cmp     x27, 'S'
@@ -309,7 +308,7 @@ upperCase:
         b.eq    east
         cmp     x27, 'A'
         b.eq    west
-        cmp     x27, 'E'                        // End game 
+        cmp     x27, 'E'                        // End game, for testing
         b.eq    doneGame
         b       loop                            // If other value, try again
 
@@ -325,7 +324,7 @@ fossilCheck:
         b       back                            // Go back
 
 addFossil:
-        add     f_r, f_r,  w28                  // Add to fossil collection
+        add     f_r, f_r, w28                   // Add to fossil collection
         ldr     x0, =fmt_found                  // Print out found message 
         bl      printf
         cmp     f_r, FOSSILTOTAL                // If all fossils found 
@@ -436,7 +435,7 @@ west:
         madd    w1, py_r, w2, px_r
         ldr     w0, [grid_r, w1, sxtw 2]        // Get current player location
         cmp     w0, '#'                         // If is a wall
-        b.eq    wFix                            // Cancel ouSt move
+        b.eq    wFix                            // Cancel out move
         b       fossilCheck                     // Check for fossil
 
 west2:
