@@ -92,7 +92,6 @@ fmt_outro:
         .ascii "*************************************\n"
         .ascii "                 END                 \n"
         .asciz "*************************************\n\n"
-
 fmt_in:         .string "%s\n"
 
 horizontalWalls:
@@ -116,8 +115,7 @@ verticalWalls:
         .align 4
 n_m:    .skip 4
 n2_m:   .skip 4
-
-grid:    .skip ROWS * COLS * 4                  // Space for the maze    
+grid:   .skip ROWS * COLS * 4                   // Space for the maze    
 
 .text
         .balign 4
@@ -147,23 +145,23 @@ col_body:
 
         // Upper boundary     
         cmp     row_r, 0                        // If at the top edge
-        b.eq    addHorizontalWall               // Add a wall
+        b.eq    addWall                         // Add a wall
 
         // Lower boundary
         mov     w0, ROWS
         sub     w1, w0, 1
         cmp     row_r, w1                       // If at the bottom edge
-        b.eq    addHorizontalWall               // Add a wall
+        b.eq    addWall                         // Add a wall
 
         // Left boundary
         cmp     col_r, 0                        // If at the left edge 
-        b.eq    addVerticalWall                 // Add a wall 
+        b.eq    addWall                         // Add a wall 
 
         // Right boundary
         mov     w0, COLS
         sub     w1, w0, 1
         cmp     col_r, w1                       // If at the right edge
-        b.eq    addVerticalWall                 // Add a wall
+        b.eq    addWall                         // Add a wall
 
         ldr     x11, =horizontalWalls 
         ldr     x12, =verticalWalls 
@@ -184,7 +182,7 @@ col_body:
                 cmp     col_r, w16
                 b.lt    nextHorizontalWall
                 cmp     col_r, w17
-                b.le    addHorizontalWall
+                b.le    addWall
 
         nextHorizontalWall:
                 add     x11, x11, 12            // Check next horizontal wall position
@@ -205,7 +203,7 @@ col_body:
                 cmp     row_r, w16
                 b.lt    nextVerticalWall
                 cmp     row_r, w17
-                b.le    addVerticalWall
+                b.le    addWall
 
         nextVerticalWall:
                 add     x12, x12, 12
@@ -219,13 +217,8 @@ addSpace:
         str     w1, [grid_r, w10, sxtw 2]       // Change that spot in memory
         b       fossilInsert
 
-addVerticalWall:
-        mov     w1, '#'                         // Character for vertical wall
-        str     w1, [grid_r, w10, sxtw 2]       // Change that spot in memory
-        b       fossilInsert
-
-addHorizontalWall:
-        mov     w1, '#'                         // Character for horzontal wall
+addWall:
+        mov     w1, '#'                         // Character for wall
         str     w1, [grid_r, w10, sxtw 2]       // Change that spot in memory
         b       fossilInsert
 
@@ -303,10 +296,8 @@ loop:
         ldr     x27, [x9]
                 
         cmp     x27, 90
-        b.gt    lowerCase
-        b       upperCase
+        b.le    upperCase
 
-lowerCase:
         sub     x27, x27, 32 
 
 upperCase:
