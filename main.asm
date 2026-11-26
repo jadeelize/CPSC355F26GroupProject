@@ -92,7 +92,7 @@ fmt_outro:
         .ascii "*************************************\n"
         .ascii "                 END                 \n"
         .asciz "*************************************\n\n"
-fmt_in:         .string "%s\n"
+fmt_in:         .string "%s"
 
 horizontalWalls:
         .word 2, 1, 2
