@@ -1,0 +1,565 @@
+
+
+
+// Define variables
+        
+        
+        
+        
+        
+        
+        
+        
+
+// Size of the maze 
+        
+        
+        
+
+.data
+fmt_cell:       .string "%4c"                   // Strings for input and output 
+fmt_nl:         .string "\n"
+fmt_dir:        .string "Pick a direction to move (W/A/S/D)\n"
+fmt_found:      .string "You found a fossil!\n\n"
+fmt_encounter:  .string "ENCOUNTER\n"
+
+// JADE TEXT
+        fmt_intro:
+        .ascii "*************************************\n"
+        .ascii "           TYRANT'S TEMPLE           \n"
+        .ascii "*************************************\n\n\n"
+        .ascii "The people of Larramidia live by three rules.\n\n"
+        .ascii "1. On misty nights, stay inside.\n"
+        .ascii "2. Do not enter the Tyrant's Temple.\n"
+        .ascii "3. If you ever enter the temple, do not touch the Tyrant's bones.\n\n"
+        .ascii "“Or the ghost of the Tyrant will hunt you.”\n\n"
+        .ascii "The old man beside me nods. “I see you've heard our stories before, Adventurer.”\n\n"
+        .ascii "“So the legend is true?” I follow as he guides me through the Larramidia Museum.\n\n"
+        .ascii "“Yes. Over the years, many careless travellers have been ... taken by tyrannosaurus rex's ghost.”\n\n"
+        .ascii "“And you've seen this ghost?”\n\n"
+        .ascii "“Yes.”\n\n"
+        .ascii "“If it's so dangerous, why do you want me to collect its bones?”\n\n"
+        .ascii "We walk past skeletons of ceratopsians and ankylosaurs.\n\n"
+        .ascii "“You can probably tell the significance of the dinosauria to us, both historically and spiritually. The temple was built as a place for us to worship the great reptiles, but we haven't been able to use it in generations.\n\n"
+        .ascii "“We can make do without the structure, but we cannot properly give our respects to the Tyrant without his completed skeleton. We need an experienced adventurer who can evade the dangers of his ghost.”\n\n"
+        .ascii "I pat on the silver blade strapped to my belt. “That's me. So if I manage to find all the fossils, what do I get in return?”\n\n"
+        .ascii "“One million dollars.”\n\n"
+        .ascii "I stop in my tracks. One million is unheard of for a commission like this.\n\n"
+        .ascii "Facing the old man, I grin. “Where is this temple?”\n\n"
+        .ascii "***\n\n"
+        .ascii "Shrouded in mist, I stand before the entrance of the Tyrant's Temple. The carved stone skull of a tyrannosaurus rex unlatches its jaws, gaping maw beckoning me to enter.\n\n"
+        .ascii "I brush my fingers over my belt to make sure my flashlight and weapon are still there.\n\n"
+        .ascii "“Are you ready?”\n\n"
+        .ascii "I nod. Turning on my flashlight, I step over and past the skull's giant teeth. The inside of the temple is covered in dirt and cobwebs, weathered from a lack of upkeep. “I don't see anything important. I'm gonna move further--”\n\n"
+        .ascii "The ground rumbles beneath my feet.\n\n"
+        .ascii "“Hey, what is that?”\n\n"
+        .ascii "“The entrance is collapsing! Stay back!”\n\n"
+        .ascii "Before I can react, the old man's warning rings true. A large mass of broken rock plunges down behind me, and I'm knocked down by a blast of wind. I groan.\n\n"
+        .ascii "“Are you okay?” The old man's voice is muffled, barely audible from behind the debris.\n\n"
+        .ascii "“I think so.” Coughing up dust, I push myself back up. “I've been through worse.”\n\n"
+        .ascii "I immediately start digging through the rubble, but the larger slabs of stone refuse to budge. “Damn it.”\n\n"
+        .ascii "“I'm sorry, you'll have to use another exit. There's one on the other side of the mountain, but it will take some time for me to find it.”\n\n"
+        .ascii "“How long?”\n\n"
+        .ascii "“I'm not sure. In the meantime, try to find the fossils.”\n\n"
+        .ascii "I sigh. “Alright.”\n\n"
+        .ascii "There's silence, and it seems like the old man has already left.\n\n"
+        .ascii "Great start.\n\n"
+        .asciz "***\n\n"
+        fmt_reveal:
+        .ascii "***\n\n"
+        .ascii "After picking up the final fossil, the old man's voice reverberates throughout the temple. “Adventurer!”\n\n"
+        .ascii "My head perks up. “Hello?”\n\n"
+        .ascii "“The entrance is at the northwest!”\n\n"
+        .ascii "“Got it!”\n\n"
+        .asciz "***\n\n"
+        fmt_outro:
+        .ascii "***\n\n"
+        .ascii "There it is.\n\n"
+        .ascii "In the middle of the moss-covered wall, a small hole focuses light into the temple. Beyond it, the old man waves at me. “Help me uncover the opening!”\n\n"
+        .ascii "Turning off my flashlight, I get to work. It takes a moment to widen the hole enough for me to crawl through, but when I finally exit the temple, I revel in the fresh air.\n\n"
+        .ascii "“Did you find all the fossils?”\n\n"
+        .ascii "I nod, slipping off my bag and showing him the dusty bones. He gives me a pat on the back.\n\n"
+        .ascii "“Let's get you back to town.”\n\n"
+        .ascii "***\n\n"
+        .ascii "In the Larramidia Museum again, we stand in front of the Tyrant's incomplete frame.\n\n"
+        .ascii "I start. “So, about the mon--”\n\n"
+        .ascii "“Before you receive your reward, could you do one last thing?”\n\n"
+        .ascii "“Sure. What is it?”\n\n"
+        .ascii "His arm gestures toward the fossil display. “I need your help with assembling the full skeleton.”\n\n"
+        .ascii "“Oh, okay.”\n\n"
+        .ascii "So we begin constructing, with me climbing and kneeling to lay the bones wherever he's unable to. After setting down the final piece, I look up to a small group of townspeople now gathered around the display. Their eyes are fixated on the total skeleton, filled with reverence for the creature it came from.\n\n"
+        .ascii "The old man smiles at me. “Thank you, Adventurer.”\n\n"
+        .ascii "In his hands, I see a large briefcase that wasn't there a few seconds prior. He places it onto the floor between us, undoing the latch and revealing its contents. “Here is your reward.”\n\n"
+        .ascii "One million dollars in cold, hard cash.\n\n\n"
+        .ascii "*************************************\n"
+        .ascii "                 END                 \n"
+        .asciz "*************************************\n\n"
+
+// BRANNON TEXT
+        fossilEncounter1: .ascii "You come across the skull of a great and terrible beast,\n" 
+                          .ascii "surely belonging to the “Tyrant” the old man spoke of.\n" 
+                          .ascii "It lays on its side in the middle of a corridor next to\n" 
+                          .ascii "some equipment not dissimilar to your own. Whoever tried\n" 
+                          .ascii "to take this before you abandoned it in a hurry… For a moment,\n"
+                          .ascii "you consider the old man’s warning. “Do not touch the Tyrant’s\n"
+                          .ascii "bones, or the ghost of the Tyrant will hunt you.”\n" 
+                          .ascii "Superstitious fossil. You smile to yourself and bend down\n"
+                          .ascii "to collect the skull. The moment you lay hands upon it, you\n"
+                          .ascii "feel a presence enter the corridor. You bolt upright,\n" 
+                          .ascii "scanning your surroundings… nothing happens, of course.\n"
+                          .ascii "That old fool put you on edge with his ramblings.\n" 
+                          .ascii "Skull in hand, you take a deep breath and press on,\n" 
+                          .asciz "deeper into the temple.\n"
+
+        fossilEncounter2: .ascii "You enter what looks to have been a place of worship. Laid out on a ceremonial\n" 
+                          .ascii "altar is the spine and ribcage of an immense creature. A thick layer of dust shrouds the\n" 
+                          .ascii "remains. You are certain this must belong to the same creature as the skull you found. You\n" 
+                          .ascii "collect the bones and prepare to move on. Before you can take a step, you feel a gust of hot\n" 
+                          .ascii "wind hit your back. You whip yourself around in an instant. There are no openings in the\n"
+                          .ascii "temple ceiling, and the thick clouds of dust in the air appear to expand and contract\n"
+                          .ascii "rhythmically… these winding corridors must be playing tricks with the wind. You hold your\n" 
+                          .ascii "breath for a moment, but again, nothing happens. Despite yourself, you begin to feel a\n"
+                          .ascii "to collect the skull. The moment you lay hands upon it, you\n"
+                          .ascii "creeping dread. You compose yourself and resolve to leave this place as soon as you can.\n" 
+                          .ascii "scanning your surroundings… nothing happens, of course.\n"
+                          .asciz "You carry on in search of the next fossil, quicker than before.\n"
+        
+        fossilEncounter3: .ascii "You encounter a great spire jutting out of the earth. In your haste to leave this awful\n" 
+                          .ascii "place, you almost mistook it for some crumbling monolith or support pillar. On closer\n" 
+                          .ascii "inspection, this is the tail of the great beast. You take a moment to calm your nerves before\n" 
+                          .ascii "collecting the remains. Standing up with your prize, you breathe a sigh of relief. Nothing\n" 
+                          .ascii "happened. Your imagination was getting the better of you, after all. As you begin to enter\n"
+                          .ascii "the next corridor, an otherworldly, wailing roar reverberates through the ancient halls,\n"
+                          .ascii "freezing you in your tracks. Daring to look around the corner, you see the something at the\n" 
+                          .ascii "end of the corridor… translucent, limbless, and thrashing madly against the temple walls.\n"
+                          .ascii "Bearing only a skull, ribcage and tail like some horribly disfigured serpent, you have no\n"
+                          .ascii "doubt this is the Tyrant’s ghost the old man warned of. It doesn’t seem to have noticed you\n" 
+                          .ascii "yet. Cursing yourself for taking this job, you press on. Somehow, you intuit that collecting\n"
+                          .asciz "the final fossil is your only hope of escaping this nightmare alive.\n"
+
+        fossilEncounter4: .ascii "Slowing down to catch your breath, you nearly trip over a bizarrely mismatched\n" 
+                          .ascii "set of limbs. Tree trunk legs ending in vicious claws, paired with stubby little arms. You may\n" 
+                          .ascii "have cracked a smile under better circumstances. With no time to think it over, you collect\n" 
+                          .ascii "the limbs and hope that you have what you came for. As you move to leave the room, you\n" 
+                          .ascii "hear a deep rumbling echo throughout the temple, as if the stones are shifting. You can\n"
+                          .ascii "faintly hear the old man shouting after you from the northeast. An exit must have opened in\n"
+                          .ascii "that direction! With renewed hope you begin to scramble towards freedom. However…\n" 
+                          .ascii "another sound chills you to your core. The beast lets loose a terrible, rattling scream,\n"
+                          .ascii "followed by booming, rhythmic quakes that appear to be heading the same direction as\n"
+                          .asciz "you. Your only chance at escape is to reach the exit before that wretched thing.\n" 
+
+        fossilEncounterT: .ascii "\n" 
+                          .ascii "\n" 
+                          .ascii "\n" 
+                          .ascii "\n" 
+                          .ascii "\n"
+                          .ascii "\n"
+                          .ascii "\n" 
+                          .ascii "\n"
+                          .ascii "\n"
+                          .ascii "\n" 
+                          .ascii "\n"
+                          .asciz "\n"
+fmt_in:         .string "%s\n"
+
+horizontalWalls:
+        .word 2, 1, 2
+        .word 2, 6, 8
+        .word 4, 2, 3
+        .word 4, 6, 8
+        .word 6, 4, 6
+        .word 8, 2, 4
+        .word 8, 6, 7
+        .word 10, 1, 2
+
+verticalWalls:
+        .word 2, 6, 7
+        .word 4, 2, 5
+        .word 6, 1, 1
+        .word 6, 5, 5
+        .word 8, 6, 10
+
+.bss
+        .align 4
+n_m:    .skip 4
+n2_m:   .skip 4
+grid:   .skip 11 * 11 * 4                   // Space for the maze    
+
+.text
+        .balign 4
+        .global main
+main:
+        stp     x29, x30, [sp, -16]!
+        mov     x29, sp
+
+        mov     w24, 1                         // Player starting location
+        mov     w25, 1
+        mov     w26, 0
+        ldr     x19, =grid                   // Get location of the maze 
+
+        ldr     x0, =fmt_intro                  // Introduction text
+        bl      printf
+
+        mov     w22, 0                        // Start at row 0
+        b       row_check
+
+row_body:
+        mov     w23, 0                        // Start at column zero 
+        b       col_check
+
+col_body:
+        mov     w9, 11
+        madd    w10, w22, w9, w23           // Get offset  
+
+        // Upper boundary     
+        cmp     w22, 0                        // If at the top edge
+        b.eq    addWall                         // Add a wall
+
+        // Lower boundary
+        mov     w0, 11
+        sub     w1, w0, 1
+        cmp     w22, w1                       // If at the bottom edge
+        b.eq    addWall                         // Add a wall
+
+        // Left boundary
+        cmp     w23, 0                        // If at the left edge 
+        b.eq    addWall                         // Add a wall 
+
+        // Right boundary
+        mov     w0, 11
+        sub     w1, w0, 1
+        cmp     w23, w1                       // If at the right edge
+        b.eq    addWall                         // Add a wall
+
+        ldr     x11, =horizontalWalls 
+        ldr     x12, =verticalWalls 
+        mov     w13, 0                          // Array counter
+        mov     w14, 0                          // Array counter
+
+        // Inner horizontal walls
+        innerHorizontalWalls:
+                cmp     w13, 8                  // When array counter >= number of horizontal walls, add vertical walls
+                b.ge    innerVerticalWalls
+
+                ldr     w15, [x11]              // Row number
+                ldr     w16, [x11, 4]           // Starting column number
+                ldr     w17, [x11, 8]           // Ending column number
+
+                cmp     w22, w15
+                b.ne    nextHorizontalWall 
+                cmp     w23, w16
+                b.lt    nextHorizontalWall
+                cmp     w23, w17
+                b.le    addWall
+
+        nextHorizontalWall:
+                add     x11, x11, 12            // Check next horizontal wall position
+                add     w13, w13, 1             // Increment array counter by 1
+                b       innerHorizontalWalls
+            
+        // Inner vertical walls
+        innerVerticalWalls:
+                cmp     w14, 5                  // When array counter >= number of vertical  walls, all walls are added
+                b.ge    addSpace
+
+                ldr     w15, [x12]              // Column number
+                ldr     w16, [x12, 4]           // Starting row number
+                ldr     w17, [x12, 8]           // Ending row number
+
+                cmp     w23, w15
+                b.ne    nextVerticalWall
+                cmp     w22, w16
+                b.lt    nextVerticalWall
+                cmp     w22, w17
+                b.le    addWall
+
+        nextVerticalWall:
+                add     x12, x12, 12
+                add     w14, w14, 1
+                b       innerVerticalWalls
+
+        b       addSpace                        // Otherwise add a empty space 
+
+addSpace:
+        mov     w1, '-'                         // Character for empty space
+        str     w1, [x19, w10, sxtw 2]       // Change that spot in memory
+        b       fossilInsert
+
+addWall:
+        mov     w1, '#'                         // Character for wall
+        str     w1, [x19, w10, sxtw 2]       // Change that spot in memory
+        b       fossilInsert
+
+fossilInsert:
+        mov     w1, 1                           // First fossil value
+        mov     x2, 18                          // Location of first fossil
+        str     w1, [x19, x2, lsl 2]         // Change that spot in memory
+
+        mov     w1, 1                           // Second fossil value
+        mov     x2, 60                          // Location of second fossil
+        str     w1, [x19, x2, lsl 2]         // Change that spot in memory
+
+        mov     w1, 1                           // Third fossil value
+        mov     x2, 63                          // Location of the third fossil
+        str     w1, [x19, x2, lsl 2]         // Change that spot in memory
+
+        mov     w1, 1                           // Fourth fossil value
+        mov     x2, 101                         // Location of fourth fossil
+        str     w1, [x19, x2, lsl 2]         // Change that spot in memory 
+
+addDone:
+        mov     w0, 'x'                         // Value for player marker
+        mov     w2, 11
+        madd    w1, w25, w2, w24              // Get offset for current player location
+        str     w0, [x19, w1, sxtw 2]        // Change that spot in memory
+        add     w23, w23, 1
+
+col_check:
+        cmp     w23, 11                     // Check if reached the end of the maze
+        b.lt    col_body
+        add     w22, w22, 1                 // Walk over the maze
+
+row_check:
+        cmp     w22, 11                     // Check if reached the end of the maze
+        b.lt    row_body
+
+        mov     x20, x19                   // Set pointer to start
+        mov     w21, 0
+        b       walk_check                      // Check if finished printing 
+
+walk_body:
+        ldr     x0, =fmt_cell
+        ldr     w1, [x20], 4                  // Get the value of that location   
+        cmp     w1, 'E'
+        b.eq    floor
+        b       notFloor
+
+floor:
+        mov     w1, '-'
+
+notFloor:      
+        bl      printf                          // Print it out
+        add     w21, w21, 1                     // Current tally
+
+        mov     w9, 11
+        sdiv    w10, w21, w9
+        msub    w10, w10, w9, w21           
+        cmp     w10, 0
+        b.ne    walk_check                      // If at end                 
+        ldr     x0, =fmt_nl                     // Print new line 
+        bl      printf
+
+walk_check:
+        cmp     w21, 11 * 11                // Check if printed whole maze
+        b.lt    walk_body                       // Loop back
+
+loop:
+        ldr     x0, =fmt_dir                    // Print out input prompt 
+        bl      printf
+        ldr     x0, =fmt_in                     // Get input 
+        ldr     x1, =n_m
+        bl      scanf
+        ldr     x9, =n_m
+        ldr     x27, [x9]
+                
+        cmp     x27, 90
+       b.le    uppercase
+
+        sub     x27, x27, 32                    // Lowercase
+
+uppercase:
+        cmp     x27, 'W'                        // Find which direction
+        b.eq    north
+        cmp     x27, 'S'
+        b.eq    south
+        cmp     x27, 'D'
+        b.eq    east
+        cmp     x27, 'A'
+        b.eq    west
+        cmp     x27, 'E'                        // End game, for testing
+        b.eq    doneGame
+        b       loop                            // If other value, try again
+
+fossilCheck:
+        mov     w2, 11
+        madd    w1, w25, w2, w24              // Get offset
+        ldr     w28, [x19, w1, sxtw 2]       // Get value of current player location
+        cmp     w28, '-'                        // Check if not an empty space
+        b.lt    addFossil                       // If not empty, then is fossil
+        cmp     w28, 'E'
+        b.eq    encounter
+      
+        b       back                            // Go back
+
+addFossil:
+        cmp w26, #0
+        b.eq fossil1
+
+        cmp w26, #1
+        b.eq fossil2
+
+        cmp w26, #2
+        b.eq fossil3
+
+        cmp w26, #3
+        b.eq fossil4
+        
+        fossilOutputPlayed:
+        add     w26, w26, w28                   // Add to fossil collection
+        //ldr     x0, =fossil1Text                  // Print out found message 
+        //bl      printf
+        cmp     w26, 4                // If all fossils found 
+        b.eq    openExit                        // Open the exit
+        b       back                            // Go back
+
+fossil1:
+ldr x0, =fossilEncounter1
+bl printf
+b fossilOutputPlayed
+
+fossil2:
+ldr x0, =fossilEncounter2
+bl printf
+b fossilOutputPlayed 
+
+fossil3:
+ldr x0, =fossilEncounter3
+bl printf
+b fossilOutputPlayed 
+
+fossil4:
+ldr x0, =fossilEncounter4
+bl printf
+b fossilOutputPlayed 
+
+
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ENCOUNTER CODE STARTS HERE!! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+encounter:
+        ldr     x0, =fmt_encounter              // Encounter code here 
+        bl      printf 
+        b       back
+
+openExit:
+        mov     w1, '-'
+        mov     x2, 3
+        str     w1, [x19, x2, lsl 2]         // Set exit to open space to open
+
+        ldr     x0, =fmt_reveal                 // Reveal exit text
+        bl      printf
+
+back:
+        cmp     x27, 'W'                        // Check which direction came from and go back to it
+        b.eq    north2
+        cmp     x27, 'S'
+        b.eq    south2
+        cmp     x27, 'D'
+        b.eq    east2
+        cmp     x27, 'A'
+        b.eq    west2
+
+north:
+        sub     w25, w25, 1                   // Move player location
+        cmp     w25, 0                         // Check if in through exit 
+        b.lt    doneGame                        // If so, game is finished 
+        mov     w2, 11
+        madd    w1, w25, w2, w24
+        ldr     w0, [x19, w1, sxtw 2]        // Get current player location
+        cmp     w0, '#'                         // If is a wall
+        b.eq    nFix                            // Cancel out move
+        b       fossilCheck                     // Check for fossil
+
+north2:
+        mov     w2, 11
+        mov     w0, '-'
+        add     w3, w25, 1
+        madd    w1, w3, w2, w24                // Get offset for prev player location
+        str     w0, [x19, w1, sxtw 2]        // Change where player was to empty space 
+        mov     w0, 'x'
+        madd    w1, w25, w2, w24              // Get offset for new player location
+        str     w0, [x19, w1, sxtw 2]        // Change that to player marker 
+        b       addDone                         // Loop back to print out new state of maze 
+
+nFix:
+        add     w25, w25, 1                   // Revert movement
+        b       loop                            // Loop back up
+
+south:
+        add     w25, w25, 1                   // Move player location
+        mov     w2, 11
+        madd    w1, w25, w2, w24
+        ldr     w0, [x19, w1, sxtw 2]        // Get current player location
+        cmp     w0, '#'                         // If is a wall
+        b.eq    sFix                            // Cancel out move 
+        b       fossilCheck                     // Check for fossil
+
+south2:
+        mov     w2, 11
+        mov     w0, '-'
+        sub     w3, w25, 1
+        madd    w1, w3, w2, w24                // Get offset for prev player location
+        str     w0, [x19, w1, sxtw 2]        // Change where player was to an empty space 
+        mov     w0, 'x'
+        madd    w1, w25, w2, w24              // Get offset for current player location
+        str     w0, [x19, w1, sxtw 2]        // Change that to player marker 
+        b       addDone                         // Loop back to print out new state of maze
+
+sFix:
+        sub     w25, w25, 1                   // Revert movement 
+        b       loop                            // Loop back up
+
+east:
+        add     w24, w24, 1                   // Move player location
+        mov     w2, 11
+        madd    w1, w25, w2, w24
+        ldr     w0, [x19, w1, sxtw 2]        // Get current player location
+        cmp     w0, '#'                         // If is a wall
+        b.eq    eFix                            // Cancel out move
+        b       fossilCheck                     // Check for fossil
+
+east2:
+        mov     w2, 11
+        mov     w0, '-'
+        sub     w3, w24, 1
+        madd    w1, w25, w2, w3                // Get offset for prev player location
+        str     w0, [x19, w1, sxtw 2]        // Change where player was to an empty space 
+        mov     w0, 'x'
+        madd    w1, w25, w2, w24              // Get offset for current player location
+        str     w0, [x19, w1, sxtw 2]        // Change that to player marker 
+        b       addDone                         // Loop back to print out new state of maze 
+
+eFix:
+        sub     w24, w24, 1                   // Revert movment 
+        b       loop                            // Loop back
+
+west:
+        sub     w24, w24, 1                   // Move player location
+        mov     w2, 11
+        madd    w1, w25, w2, w24
+        ldr     w0, [x19, w1, sxtw 2]        // Get current player location
+        cmp     w0, '#'                         // If is a wall
+        b.eq    wFix                            // Cancel out move
+        b       fossilCheck                     // Check for fossil
+
+west2:
+        mov     w2, 11
+        mov     w0, '-'
+        add     w3, w24, 1
+        madd    w1, w25, w2, w3                // Get offset for prev player location
+        str     w0, [x19, w1, sxtw 2]        // Change were player was to an empty space
+        mov     w0, 'x'
+        madd    w1, w25, w2, w24              // Get offset for current player location
+        str     w0, [x19, w1, sxtw 2]        // Change that to player marker 
+        b       addDone                         // Loop back to print out new state of maze
+
+wFix:
+        add     w24, w24, 1                   // Revert movement 
+        b       loop                            // Loop back up
+
+doneGame:
+        ldr     x0, =fmt_outro                  // Outro text
+        bl      printf
+
+        mov     w0, 0                           // Finish game and return 
+        ldp     x29, x30, [sp], 16
+        ret 
+             
