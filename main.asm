@@ -10,6 +10,7 @@ define(lr, x30)
         define(px_r, w24)
         define(py_r, w25)
         define(f_r, w26)
+        //define(encounterCount, w27)
 
 // Size of the maze 
         define(ROWS, 11)
@@ -20,8 +21,13 @@ define(lr, x30)
 fmt_cell:       .string "%4c"                   // Strings for input and output 
 fmt_nl:         .string "\n"
 fmt_dir:        .string "Pick a direction to move (W/A/S/D)\n"
+format_choice:  .string "Enter a number:\n"
+numberError12:  .string "Please enter a number within the correct range (1-2)\n"
+numberError13:  .string "Please enter a number within the correct range (1-3)\n"
 fmt_found:      .string "You found a fossil!\n\n"
 fmt_encounter:  .string "ENCOUNTER\n"
+
+
 
 // INTRO/OUTRO TEXT (JADE)
         fmt_intro:
@@ -137,7 +143,7 @@ fmt_encounter:  .string "ENCOUNTER\n"
                           .ascii "Bearing only a skull, ribcage and tail like some horribly disfigured serpent, you have no\n"
                           .ascii "doubt this is the Tyrant’s ghost the old man warned of. It doesn’t seem to have noticed you\n" 
                           .ascii "yet. Cursing yourself for taking this job, you press on. Somehow, you intuit that collecting\n"
-                          .asciz "the final fossil is your only hope of escaping this nightmare alive.\n"
+                          .ascii "the final fossil is your only hope of escaping this nightmare alive.\n"
                           .asciz "*************************************************************************************************************\n"
 
         fossilEncounter4: 
@@ -151,7 +157,7 @@ fmt_encounter:  .string "ENCOUNTER\n"
                           .ascii "that direction! With renewed hope you begin to scramble towards freedom. However…\n" 
                           .ascii "another sound chills you to your core. The beast lets loose a terrible, rattling scream,\n"
                           .ascii "followed by booming, rhythmic quakes that appear to be heading the same direction as\n"
-                          .asciz "you. Your only chance at escape is to reach the exit before that wretched thing.\n"
+                          .ascii "you. Your only chance at escape is to reach the exit before that wretched thing.\n"
                           .asciz "*************************************************************************************************************\n" 
 
         // TEMPLATE FOR FILLING THESE TEXT DESCRIPTIONS OUT. DONT FORGET TO DELETE BEFORE TURNIN
@@ -311,6 +317,7 @@ fmt_encounter:  .string "ENCOUNTER\n"
                           .asciz "*************************************************************************************************************\n" 
 
 fmt_in:         .string "%s"
+fmt_inNum:      .string "%d"
 
 horizontalWalls:
         .word 2, 1, 2
@@ -330,9 +337,10 @@ verticalWalls:
         .word 8, 6, 10
 
 .bss
-        .align 4
+        .balign 4
 n_m:    .skip 4
 n2_m:   .skip 4
+inputNum: .skip 4
 grid:   .skip ROWS * COLS * 4                   // Space for the maze    
 
 .text
@@ -433,12 +441,32 @@ col_body:
 addSpace:
         mov     w1, '-'                         // Character for empty space
         str     w1, [grid_r, w10, sxtw 2]       // Change that spot in memory
-        b       fossilInsert
+       // b       fossilInsert
+       b encounterInsert
 
 addWall:
         mov     w1, '#'                         // Character for wall
         str     w1, [grid_r, w10, sxtw 2]       // Change that spot in memory
-        b       fossilInsert
+        //b       fossilInsert
+               b encounterInsert
+
+
+encounterInsert:
+        mov     w1, '1'                         // Encounter value
+        mov     x2, 45                          // Location of flame encounter
+        str     w1, [grid_r, x2, lsl 2]         // Change that spot in memory
+
+        mov     w1, '2'                         // Encounter value
+        mov     x2, 83                          // Location of pit encounter
+        str     w1, [grid_r, x2, lsl 2]         // Change that spot in memory
+
+        mov     w1, '3'                         // Encounter value
+        mov     x2, 27                          // Location of the pterosaur encounter
+        str     w1, [grid_r, x2, lsl 2]         // Change that spot in memory
+
+        mov     w1, '4'                         // Encounter value
+        mov     x2, 53                         // Location of ectoplasm encounter
+        str     w1, [grid_r, x2, lsl 2]         // Change that spot in memory
 
 fossilInsert:
         mov     w1, 'F'                         // Fossil value
@@ -485,8 +513,8 @@ walk_body:
         sub w12, w10, py_r                       // get difference between current row and player row
         sub w13, w11, px_r                       // get difference between current column and player column
         
-/* 
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ COMMENTING THIS FOR TESTING PURPOSES ~~~~~~~~~~~~~~~~~~~~~~~~~
+ 
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ COMMENT THIS OUT IF YOU NEED TO SEE THE WHOLE MAZE FOR TESTING ~~~~~~~~~~~~~~~~~~~~~~~~~
         // Check if the current cell is within 2 spaces of the player, otherwise branch to dark
         cmp w12, 2
         b.gt    dark 
@@ -496,9 +524,11 @@ walk_body:
         b.gt    dark  
         cmp w13, -2
         b.lt    dark
-        */
-        cmp     w1, 'E'
-        b.eq    floor
+        
+
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ COMMENT THIS OUT IF YOU NEED TO SEE THE ENCOUNTER LOCATIONS FOR TESTING ~~~~~~~~~~~~~~~~~~~~~~~~~
+        // cmp     w1, 'E'
+        // b.eq    floor
         b       notFloor
 
 dark:
@@ -557,8 +587,17 @@ fossilCheck:
         ldr     w28, [grid_r, w1, sxtw 2]       // Get value of current player location
         cmp     w28, 'F'                        // Check if player is standing on a fossil
         b.eq    addFossil                      
-        cmp     w28, 'E'
-        b.eq    encounter
+       
+        // Check for each individual encounter
+        cmp     w28, '1'
+        b.eq    encounter1
+        cmp     w28, '2'
+        b.eq    encounter2
+        cmp     w28, '3'
+        b.eq    encounter3
+        cmp     w28, '4'
+        b.eq    encounter4
+
         b       back                            // Go back
 
 addFossil:
@@ -611,10 +650,143 @@ addFossil:
 
 
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ENCOUNTER CODE STARTS HERE!! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-encounter:
-        ldr     x0, =fmt_encounter              // Encounter code here 
+encounter1:
+        ldr     x0, =flameEncounter             // Encounter code here 
         bl      printf 
-        b       back
+
+        inputChoice1:
+        ldr     x0, =format_choice                    // Print out input prompt 
+        bl      printf
+
+        ldr     x0, =fmt_in                     // Get input 
+        ldr     x1, =inputNum
+        bl      scanf
+        ldr     x9, =inputNum
+        ldrb     w3, [x9]
+
+        cmp w3, '1'
+        b.eq flameRespond1
+        cmp w3, '2'
+        b.eq flameRespond2
+        cmp w3, '3'
+        b.eq flameRespond3
+        
+        ldr x0, = numberError13
+        bl printf
+        b inputChoice1
+
+        flameRespond1:
+        ldr x0, =flameResponse1
+        bl printf
+        b back
+        flameRespond2:
+        ldr x0, =flameResponse2
+        bl printf
+        b back
+        flameRespond3:
+        ldr x0, =flameResponse3
+        bl printf
+        b back
+
+encounter2:
+        ldr     x0, =pitfallEncounter              // Encounter code here 
+        bl      printf
+
+        inputChoice2:
+
+        // Get the choice number from user
+        ldr     x0, =format_choice                    
+        bl      printf
+        ldr     x0, =fmt_in                     // Get input 
+        ldr     x1, =inputNum
+        bl      scanf
+        ldr     x9, =inputNum
+        ldrb     w3, [x9]
+
+        cmp w3, '1'
+        b.eq pitfallRespond1
+        cmp w3, '2'
+        b.eq pitfallRespond2
+        
+        ldr x0, = numberError12
+        bl printf
+        b inputChoice2
+
+        pitfallRespond1:
+        ldr x0, =pitfallResponse1
+        bl printf
+        b back
+
+        pitfallRespond2:
+        ldr x0, =pitfallResponse2
+        bl printf
+        b back
+
+encounter3:
+        ldr     x0, =pterosaurEncounter              // Encounter code here 
+        bl      printf 
+
+
+        inputChoice3:
+        // Get the choice number from user
+        ldr     x0, =format_choice                    
+        bl      printf
+        ldr     x0, =fmt_in                     // Get input 
+        ldr     x1, =inputNum
+        bl      scanf
+        ldr     x9, =inputNum
+        ldrb     w3, [x9]
+
+        cmp w3, '1'
+        b.eq pterosaurRespond1
+        cmp w3, '2'
+        b.eq pterosaurRespond2
+        
+        ldr x0, = numberError12
+        bl printf
+        b inputChoice3
+
+        pterosaurRespond1:
+        ldr x0, =pterosaurResponse1
+        bl printf
+        b back
+
+        pterosaurRespond2:
+        ldr x0, =pterosaurResponse2
+        bl printf
+        b back
+encounter4:
+        ldr     x0, =ectoplasmEncounter              // Encounter code here 
+        bl      printf 
+
+        inputChoice4:
+        // Get the choice number from user
+        ldr     x0, =format_choice                    
+        bl      printf
+        ldr     x0, =fmt_in                     // Get input 
+        ldr     x1, =inputNum
+        bl      scanf
+        ldr     x9, =inputNum
+        ldrb     w3, [x9]
+
+        cmp w3, '1'
+        b.eq ectoplasmRespond1
+        cmp w3, '2'
+        b.eq ectoplasmRespond2
+        
+        ldr x0, = numberError12
+        bl printf
+        b inputChoice4
+
+        ectoplasmRespond1:
+        ldr x0, =ectoplasmResponse1
+        bl printf
+        b back
+
+        ectoplasmRespond2:
+        ldr x0, =ectoplasmResponse2
+        bl printf
+        b back
 
 openExit:
         mov     w1, '-'

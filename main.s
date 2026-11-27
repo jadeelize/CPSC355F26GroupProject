@@ -10,6 +10,7 @@
         
         
         
+        //
 
 // Size of the maze 
         
@@ -20,10 +21,15 @@
 fmt_cell:       .string "%4c"                   // Strings for input and output 
 fmt_nl:         .string "\n"
 fmt_dir:        .string "Pick a direction to move (W/A/S/D)\n"
+format_choice:  .string "Enter a number:\n"
+numberError12:  .string "Please enter a number within the correct range (1-2)\n"
+numberError13:  .string "Please enter a number within the correct range (1-3)\n"
 fmt_found:      .string "You found a fossil!\n\n"
 fmt_encounter:  .string "ENCOUNTER\n"
 
-// JADE TEXT
+
+
+// INTRO/OUTRO TEXT (JADE)
         fmt_intro:
         .ascii "*************************************\n"
         .ascii "           TYRANT'S TEMPLE           \n"
@@ -95,25 +101,22 @@ fmt_encounter:  .string "ENCOUNTER\n"
         .ascii "                 END                 \n"
         .asciz "*************************************\n\n"
 
-// FOSSIL ENCOUNTER DESCRIPTIONS
-        fossilEncounter1: .ascii "*******************************************************\n"
-                          .ascii "You come across the skull of a great and terrible beast,\n" 
-                          .ascii "surely belonging to the “Tyrant” the old man spoke of.\n" 
-                          .ascii "It lays on its side in the middle of a corridor next to\n" 
-                          .ascii "some equipment not dissimilar to your own. Whoever tried\n" 
-                          .ascii "to take this before you abandoned it in a hurry… For a moment,\n"
-                          .ascii "you consider the old man’s warning. “Do not touch the Tyrant’s\n"
-                          .ascii "bones, or the ghost of the Tyrant will hunt you.”\n" 
-                          .ascii "Superstitious fossil. You smile to yourself and bend down\n"
-                          .ascii "to collect the skull. The moment you lay hands upon it, you\n"
-                          .ascii "feel a presence enter the corridor. You bolt upright,\n" 
-                          .ascii "scanning your surroundings… nothing happens, of course.\n"
-                          .ascii "That old fool put you on edge with his ramblings.\n" 
-                          .ascii "Skull in hand, you take a deep breath and press on,\n" 
-                          .ascii "deeper into the temple.\n"
-                          .asciz "*******************************************************\n"
+// FOSSIL ENCOUNTER DESCRIPTIONS (BRANNON)
+        fossilEncounter1: 
+                          .ascii "*************************************************************************************************************\n"
+                          .ascii "You come across the skull of a great and terrible beast, surely belonging to the “Tyrant” the\n" 
+                          .ascii "old man spoke of. It lays on its side in the middle of the corridor next to some equipment not\n" 
+                          .ascii "dissimilar to your own. Whoever tried to take this before you abandoned it in a hurry...\n" 
+                          .ascii "For a moment, you consider the old man's warning. “Do not touch the Tyrant’s bones, or the\n" 
+                          .ascii "ghost of the Tyrant will hunt you. Superstitious fossil. You smile to yourself and bend down”\n"
+                          .ascii "to collect the skull. The moment you lay hands upon it, you feel a presence enter the corridor.\n"
+                          .ascii "You bolt upright, scanning your surroundings… nothing happens, of course. That old fool put you ”\n" 
+                          .ascii "on edge with his ramblings. Skull in hand, you take a deep breath and press on, deeper into the temple.\n"
+                          .asciz "*************************************************************************************************************\n"
 
-        fossilEncounter2: .ascii "You enter what looks to have been a place of worship. Laid out on a ceremonial\n" 
+        fossilEncounter2: 
+                          .ascii "*************************************************************************************************************\n"
+                          .ascii "You enter what looks to have been a place of worship. Laid out on a ceremonial\n" 
                           .ascii "altar is the spine and ribcage of an immense creature. A thick layer of dust shrouds the\n" 
                           .ascii "remains. You are certain this must belong to the same creature as the skull you found. You\n" 
                           .ascii "collect the bones and prepare to move on. Before you can take a step, you feel a gust of hot\n" 
@@ -124,9 +127,12 @@ fmt_encounter:  .string "ENCOUNTER\n"
                           .ascii "to collect the skull. The moment you lay hands upon it, you\n"
                           .ascii "creeping dread. You compose yourself and resolve to leave this place as soon as you can.\n" 
                           .ascii "scanning your surroundings… nothing happens, of course.\n"
-                          .asciz "You carry on in search of the next fossil, quicker than before.\n"
+                          .ascii "You carry on in search of the next fossil, quicker than before.\n"
+                          .asciz "*************************************************************************************************************\n"
         
-        fossilEncounter3: .ascii "You encounter a great spire jutting out of the earth. In your haste to leave this awful\n" 
+        fossilEncounter3: 
+                          .ascii "*************************************************************************************************************\n"
+                          .ascii "You encounter a great spire jutting out of the earth. In your haste to leave this awful\n" 
                           .ascii "place, you almost mistook it for some crumbling monolith or support pillar. On closer\n" 
                           .ascii "inspection, this is the tail of the great beast. You take a moment to calm your nerves before\n" 
                           .ascii "collecting the remains. Standing up with your prize, you breathe a sigh of relief. Nothing\n" 
@@ -137,9 +143,12 @@ fmt_encounter:  .string "ENCOUNTER\n"
                           .ascii "Bearing only a skull, ribcage and tail like some horribly disfigured serpent, you have no\n"
                           .ascii "doubt this is the Tyrant’s ghost the old man warned of. It doesn’t seem to have noticed you\n" 
                           .ascii "yet. Cursing yourself for taking this job, you press on. Somehow, you intuit that collecting\n"
-                          .asciz "the final fossil is your only hope of escaping this nightmare alive.\n"
+                          .ascii "the final fossil is your only hope of escaping this nightmare alive.\n"
+                          .asciz "*************************************************************************************************************\n"
 
-        fossilEncounter4: .ascii "Slowing down to catch your breath, you nearly trip over a bizarrely mismatched\n" 
+        fossilEncounter4: 
+                          .ascii "*************************************************************************************************************\n"
+                          .ascii "Slowing down to catch your breath, you nearly trip over a bizarrely mismatched\n" 
                           .ascii "set of limbs. Tree trunk legs ending in vicious claws, paired with stubby little arms. You may\n" 
                           .ascii "have cracked a smile under better circumstances. With no time to think it over, you collect\n" 
                           .ascii "the limbs and hope that you have what you came for. As you move to leave the room, you\n" 
@@ -148,28 +157,167 @@ fmt_encounter:  .string "ENCOUNTER\n"
                           .ascii "that direction! With renewed hope you begin to scramble towards freedom. However…\n" 
                           .ascii "another sound chills you to your core. The beast lets loose a terrible, rattling scream,\n"
                           .ascii "followed by booming, rhythmic quakes that appear to be heading the same direction as\n"
-                          .asciz "you. Your only chance at escape is to reach the exit before that wretched thing.\n" 
+                          .ascii "you. Your only chance at escape is to reach the exit before that wretched thing.\n"
+                          .asciz "*************************************************************************************************************\n" 
 
-        fossilEncounterT: .ascii "\n" 
+        // TEMPLATE FOR FILLING THESE TEXT DESCRIPTIONS OUT. DONT FORGET TO DELETE BEFORE TURNIN
+        fossilEncounterT: 
+                          .ascii "*************************************************************************************************************\n"
                           .ascii "\n" 
                           .ascii "\n" 
                           .ascii "\n" 
-                          .ascii "\n"
-                          .ascii "\n"
                           .ascii "\n" 
                           .ascii "\n"
                           .ascii "\n"
                           .ascii "\n" 
                           .ascii "\n"
-                          .asciz "\n"
+                          .ascii "\n"
+                          .asciz "*************************************************************************************************************\n" 
 
-// CHOICE ENCOUNTER DESCRIPTIONS
+// CHOICE ENCOUNTER DESCRIPTIONS + CHOICES (BRANNON)
+        flameEncounter:   
+                          .ascii "*************************************************************************************************************\n"
+                          .ascii "You enter a corridor with a series of dinosaur heads sculpted into the wall. Inspecting the\n" 
+                          .ascii "first, you notice that its throat ends in a pitch-black hole dug into the wall. You cannot see\n" 
+                          .ascii "what lies beyond. The entirety of the wall opposite the sculptures lacks the thick coat of\n" 
+                          .ascii "moss you’ve seen growing on much of the temple. What do you do? (input a number from 1-3)\n" 
+                          .ascii "\n"
+                          .ascii "1. Reach into the first sculpture’s mouth\n"
+                          .ascii "2. Sprint down the corridor as fast as you can\n"
+                          .ascii "3. Get down on your belly and crawl through the corridor\n"
+                          .asciz "*************************************************************************************************************\n" 
 
-// CHOICE ENCOUNTER OPTIONS
+        pitfallEncounter: 
+                          .ascii "*************************************************************************************************************\n"
+                          .ascii "You come across a section of the temple where the floor has fallen to further ruin. A few of \n" 
+                          .ascii "the bricks have given way to inky blackness. You cannot make out anything beyond. Tossing \n" 
+                          .ascii "a small stone into one of the holes, it clatters to the ground after a second of silence.\n" 
+                          .ascii "What do you do? (input a number from 1-2)\n" 
+                          .ascii "\n"
+                          .ascii "1. Shimmy along the edge of the corridor. The stonework seems to be more secure there.\n"
+                          .ascii "2. Attempt to perform a running jump over the damaged section\n"
+                          .asciz "*************************************************************************************************************\n" 
 
-// CHOICE ENCOUNTER RESPONSES
+        pterosaurEncounter: 
+                          .ascii "*************************************************************************************************************\n"
+                          .ascii "Creeping along through the dimly lit halls of the temple, you stop in your tracks. In the \n" 
+                          .ascii "corridor ahead, you hear a cacophony of shrill, wailing cries. Before you can decide how to \n" 
+                          .ascii "proceed, the air above you is alight with small, winged dinosaurs. All of them eyeless, with \n" 
+                          .ascii "translucent bodies that emit a haunting white glow that illuminates the hall. As they fly, \n" 
+                          .ascii "some vanish and reappear from thin air, flickering in and out of sight. Others glide back and \n"
+                          .ascii "forth, passing through the walls of the ancient temple. They seem to regard you with \n"
+                          .ascii "curiosity, for now. What do you do? (input a number from 1-2)\n" 
+                          .ascii "\n"
+                          .ascii "1. Fend off the creatures with your silver sword, attacking them before they can attack you \n"
+                          .ascii "2. Stand still, watching the strangely beautiful creatures, trusting that they leave you unharmed\n"
+                          .asciz "*************************************************************************************************************\n" 
+        
+        ectoplasmEncounter: 
+                          .ascii "*************************************************************************************************************\n"
+                          .ascii "You stand at the mouth of a corridor coated in a thick, translucent slime. It looks as if some \n" 
+                          .ascii "great worm passed through here. An eerie white glow emanates from the slime, permeating \n" 
+                          .ascii "the hall with unnatural moonlight. Littered throughout the corridor are clusters of bricks \n" 
+                          .ascii "that seem to have fallen from the ceiling, free of the slime coating that covers the rest of \n" 
+                          .ascii "the hall. What do you do? (input a number from 1-2)\n"
+                          .ascii "\n"
+                          .ascii "1. Walk through the slime. You don’t have time to worry about sullying your boots\n"
+                          .ascii "2. Use the scattered bricks as a path, careful to avoid stepping on the slime.\n"
+                          .asciz "*************************************************************************************************************\n" 
+// CHOICE ENCOUNTER RESPONSES (BRANNON)
+        flameResponse1: 
+                          .ascii "*************************************************************************************************************\n"
+                          .ascii "Blindly reaching into the dinosaur’s mouth, you recoil at the touch of a thick, viscous liquid.\n" 
+                          .ascii "It doesn’t seem to be harmful, so you reach further into the sculpture’s throat. With your \n" 
+                          .ascii "body pressed right against the sculpture now, you just barely reach what feels like a \n" 
+                          .ascii "small lever. It flips down with little effort. You jump suddenly at the sound of two pieces of \n" 
+                          .ascii "stone slamming together! At the end of the hall, you see the sculptures snapping their jaws\n"
+                          .ascii "shut in sequence. No sooner than you pull your arm free, the sculpture in front of you \n"
+                          .ascii "slams itself shut with tremendous force! Your arm is coated in what looks to be oil, but \n" 
+                          .ascii "otherwise unharmed. With a sigh of relief, you press on.\n"
+                          .asciz "*************************************************************************************************************\n" 
+        
+        flameResponse2: 
+                          .ascii "*************************************************************************************************************\n"
+                          .ascii "You take a few steps back and prepare yourself to sprint through the corridor. Just as you\n" 
+                          .ascii "pass the first statue, you feel one of the stones shift under your foot and the statue roars to \n" 
+                          .ascii "life, bathing the opposite wall with searing flames. As you run, you narrowly avoid the \n" 
+                          .ascii "dreadful breath of the other sculptures.\n" 
+                          .asciz "*************************************************************************************************************\n" 
+
+        flameResponse3: 
+                          .ascii "*************************************************************************************************************\n"
+                          .ascii "You get as low to the ground as you can, making yourself as small as possible, and begin\n" 
+                          .ascii "to inch your way through the corridor. Halfway through your journey, you feel a stone \n" 
+                          .ascii "depress beneath your hand. The corridor is suddenly awash in flame, bellowing forth from \n" 
+                          .ascii "each of the statues. The roaring inferno mere feet above your head is nearly unbearable, \n" 
+                          .ascii "but you persist, making it to the other end of the corridor.\n"
+                          .asciz "*************************************************************************************************************\n" 
+
+        pitfallResponse1: 
+                          .ascii "*************************************************************************************************************\n"
+                          .ascii "You press yourself flat against one of the walls and slowly inch your way past the\n" 
+                          .ascii "damaged floor. Halfway to the other side, the bricks in front of you fall in unison, revealing a\n" 
+                          .ascii "pit lined with what looks to be sharpened dinosaur teeth. With no other choice, you\n" 
+                          .ascii "continue along the narrow path that remains, eventually reaching the other side.\n" 
+                          .asciz "*************************************************************************************************************\n" 
+
+        pitfallResponse2: 
+                          .ascii "*************************************************************************************************************\n"
+                          .ascii "You remove your equipment and toss it across the damaged floor as far as you can.\n" 
+                          .ascii "It lands safely on the other side without damaging the floor. With a running start, you leap as\n" 
+                          .ascii "far as you can across the pit, just shy of where your pack landed. As you steady yourself\n" 
+                          .ascii "from your landing, the floor suddenly gives way under your heels. Before you can fall from\n" 
+                          .ascii "the ledge, you grab onto your heavy pack to anchor yourself and pull away from the freshly\n"
+                          .ascii "formed chasm. Turning to peer into it, you see rows upon rows of sharpened dinosaur teeth\n"
+                          .ascii "lining the bottom of the pit. With a sigh of relief, you pick up your equipment and press on.\n" 
+                          .asciz "*************************************************************************************************************\n" 
+
+        pterosaurResponse1: 
+                          .ascii "*************************************************************************************************************\n"
+                          .ascii "Unwilling to take any chances, you quickly unsheathe your silver sword. With practiced\n" 
+                          .ascii "swordplay, you cleave multiple of the strange creatures in twain. The split halves dissipate\n" 
+                          .ascii "into light before they can touch the ground. Frightened by your violent outburst, the\n" 
+                          .ascii "remaining creatures shriek at you and fly through the walls of the corridor, escaping deeper\n" 
+                          .ascii "into the temple. You are alone again, for now. Placing your sword back in its scabbard,\n"
+                          .ascii "you continue\n"
+                          .asciz "*************************************************************************************************************\n" 
+
+        pterosaurResponse2: 
+                          .ascii "*************************************************************************************************************\n"
+                          .ascii "In a moment of otherworldly kinship, you marvel at the creatures as they flutter in place,\n" 
+                          .ascii "staring back at you without eyes. The light of their wings dances on the ancient temple\n" 
+                          .ascii "walls. For the moment, you forget the dreadful situation you are in. Somewhere nearby, a \n" 
+                          .ascii "brick comes loose and hits the floor, crashing into your reverie and scattering the odd \n" 
+                          .ascii "creatures with a chorus of wailing cries. They fly off through the walls to other sections of \n"
+                          .ascii "the temple. You take a moment to collect yourself and continue onward.\n"
+                          .asciz "*************************************************************************************************************\n" 
+
+        ectoplasmResponse1: 
+                          .ascii "*************************************************************************************************************\n"
+                          .ascii "You begin to move through the slime. Oddly, the slime does not impede your progress.\n" 
+                          .ascii "You glide through it as if through air. A short way into the hallway, you notice something\n" 
+                          .ascii "strange. Your feet are sinking into the slime… and, impossibly, into the stones beneath, as if\n" 
+                          .ascii "they were made of soft mud. The process was so gradual that you didn’t notice until your\n" 
+                          .ascii "feet were halfway buried in what should be solid rock! Panicked, you hasten towards the\n"
+                          .ascii "end of the corridor. By the time you reach it, you are nearly waist-deep into the ground. With\n"
+                          .ascii "significant effort, you pull yourself out of the floor. Strangely, none of the slime or debris\n" 
+                          .ascii "seems to have stuck to your clothes. You press on deeper into the temple, more wary of\n"
+                          .ascii "your surroundings than ever.\n"
+                          .asciz "*************************************************************************************************************\n" 
+
+        ectoplasmResponse2: 
+                          .ascii "*************************************************************************************************************\n"
+                          .ascii "You carefully make your away through the corridor, careful to only step on the bricks that\n" 
+                          .ascii "are free of the strange glowing slime. Standing on the first set of bricks, scanning for a path\n" 
+                          .ascii "forward, you notice something strange. Your makeshift pathway seems to be sinking into\n" 
+                          .ascii "the floor below, taking you with it! It seems you don’t have the luxury of patience. Hurriedly,\n" 
+                          .ascii "you leap from brick to brick, careful not to stand on any one of them for too long. When you\n"
+                          .ascii "reach the end of the corridor, you look back to see that the path you took has been\n"
+                          .ascii "consumed by the slime. With no other choice, you press onward.\n" 
+                          .asciz "*************************************************************************************************************\n" 
 
 fmt_in:         .string "%s"
+fmt_inNum:      .string "%d"
 
 horizontalWalls:
         .word 2, 1, 2
@@ -189,9 +337,10 @@ verticalWalls:
         .word 8, 6, 10
 
 .bss
-        .align 4
+        .balign 4
 n_m:    .skip 4
 n2_m:   .skip 4
+inputNum: .skip 4
 grid:   .skip 11 * 11 * 4                   // Space for the maze    
 
 .text
@@ -292,12 +441,32 @@ col_body:
 addSpace:
         mov     w1, '-'                         // Character for empty space
         str     w1, [x19, w10, sxtw 2]       // Change that spot in memory
-        b       fossilInsert
+       // b       fossilInsert
+       b encounterInsert
 
 addWall:
         mov     w1, '#'                         // Character for wall
         str     w1, [x19, w10, sxtw 2]       // Change that spot in memory
-        b       fossilInsert
+        //b       fossilInsert
+               b encounterInsert
+
+
+encounterInsert:
+        mov     w1, '1'                         // Encounter value
+        mov     x2, 45                          // Location of flame encounter
+        str     w1, [x19, x2, lsl 2]         // Change that spot in memory
+
+        mov     w1, '2'                         // Encounter value
+        mov     x2, 83                          // Location of pit encounter
+        str     w1, [x19, x2, lsl 2]         // Change that spot in memory
+
+        mov     w1, '3'                         // Encounter value
+        mov     x2, 27                          // Location of the pterosaur encounter
+        str     w1, [x19, x2, lsl 2]         // Change that spot in memory
+
+        mov     w1, '4'                         // Encounter value
+        mov     x2, 53                         // Location of ectoplasm encounter
+        str     w1, [x19, x2, lsl 2]         // Change that spot in memory
 
 fossilInsert:
         mov     w1, 'F'                         // Fossil value
@@ -356,8 +525,10 @@ walk_body:
         cmp w13, -2
         b.lt    dark
         */
-        cmp     w1, 'E'
-        b.eq    floor
+
+        // THIS HIDES THE ENCOUNTERS ON THE FLOOR. COMMENTED FOR TESTING PURPOSES
+        //cmp     w1, 'E'
+       // b.eq    floor
         b       notFloor
 
 dark:
@@ -416,8 +587,17 @@ fossilCheck:
         ldr     w28, [x19, w1, sxtw 2]       // Get value of current player location
         cmp     w28, 'F'                        // Check if player is standing on a fossil
         b.eq    addFossil                      
-        cmp     w28, 'E'
-        b.eq    encounter
+       
+        // Check for each individual encounter
+        cmp     w28, '1'
+        b.eq    encounter1
+        cmp     w28, '2'
+        b.eq    encounter2
+        cmp     w28, '3'
+        b.eq    encounter3
+        cmp     w28, '4'
+        b.eq    encounter4
+
         b       back                            // Go back
 
 addFossil:
@@ -441,36 +621,172 @@ addFossil:
         b.eq    openExit                        // Open the exit
         b       back                            // Go back
 
-// Display the encounter text for fossil 1 (Skull)
-fossil1:
-ldr x0, =fossilEncounter1
-bl printf
-b fossilOutputPlayed
 
-// Display the encounter text for fossil 2 (Ribs)
-fossil2:
-ldr x0, =fossilEncounter2
-bl printf
-b fossilOutputPlayed 
 
-// Display the encounter text for fossil 3 (Tail)
-fossil3:
-ldr x0, =fossilEncounter3
-bl printf
-b fossilOutputPlayed 
+//Fossil Encounter outputs
+        // Display the encounter text for fossil 1 (Skull)
+        fossil1:
+        ldr x0, =fossilEncounter1
+        bl printf
+        b fossilOutputPlayed
 
-// Display the encounter text for fossil 4 (Limbs)
-fossil4:
-ldr x0, =fossilEncounter4
-bl printf
-b fossilOutputPlayed 
+        // Display the encounter text for fossil 2 (Ribs)
+        fossil2:
+        ldr x0, =fossilEncounter2
+        bl printf
+        b fossilOutputPlayed 
+
+        // Display the encounter text for fossil 3 (Tail)
+        fossil3:
+        ldr x0, =fossilEncounter3
+        bl printf
+        b fossilOutputPlayed 
+
+        // Display the encounter text for fossil 4 (Limbs)
+        fossil4:
+        ldr x0, =fossilEncounter4
+        bl printf
+        b fossilOutputPlayed 
 
 
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ENCOUNTER CODE STARTS HERE!! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-encounter:
-        ldr     x0, =fmt_encounter              // Encounter code here 
+encounter1:
+        ldr     x0, =flameEncounter             // Encounter code here 
         bl      printf 
-        b       back
+
+        inputChoice1:
+        ldr     x0, =format_choice                    // Print out input prompt 
+        bl      printf
+
+        ldr     x0, =fmt_in                     // Get input 
+        ldr     x1, =inputNum
+        bl      scanf
+        ldr     x9, =inputNum
+        ldrb     w3, [x9]
+
+        cmp w3, '1'
+        b.eq flameRespond1
+        cmp w3, '2'
+        b.eq flameRespond2
+        cmp w3, '3'
+        b.eq flameRespond3
+        
+        ldr x0, = numberError13
+        bl printf
+        b inputChoice1
+
+        flameRespond1:
+        ldr x0, =flameResponse1
+        bl printf
+        b back
+        flameRespond2:
+        ldr x0, =flameResponse2
+        bl printf
+        b back
+        flameRespond3:
+        ldr x0, =flameResponse3
+        bl printf
+        b back
+
+encounter2:
+        ldr     x0, =pitfallEncounter              // Encounter code here 
+        bl      printf
+
+        inputChoice2:
+
+        // Get the choice number from user
+        ldr     x0, =format_choice                    
+        bl      printf
+        ldr     x0, =fmt_in                     // Get input 
+        ldr     x1, =inputNum
+        bl      scanf
+        ldr     x9, =inputNum
+        ldrb     w3, [x9]
+
+        cmp w3, '1'
+        b.eq pitfallRespond1
+        cmp w3, '2'
+        b.eq pitfallRespond2
+        
+        ldr x0, = numberError12
+        bl printf
+        b inputChoice2
+
+        pitfallRespond1:
+        ldr x0, =pitfallResponse1
+        bl printf
+        b back
+
+        pitfallRespond2:
+        ldr x0, =pitfallResponse2
+        bl printf
+        b back
+
+encounter3:
+        ldr     x0, =pterosaurEncounter              // Encounter code here 
+        bl      printf 
+
+
+        inputChoice3:
+        // Get the choice number from user
+        ldr     x0, =format_choice                    
+        bl      printf
+        ldr     x0, =fmt_in                     // Get input 
+        ldr     x1, =inputNum
+        bl      scanf
+        ldr     x9, =inputNum
+        ldrb     w3, [x9]
+
+        cmp w3, '1'
+        b.eq pterosaurRespond1
+        cmp w3, '2'
+        b.eq pterosaurRespond2
+        
+        ldr x0, = numberError12
+        bl printf
+        b inputChoice3
+
+        pterosaurRespond1:
+        ldr x0, =pterosaurResponse1
+        bl printf
+        b back
+
+        pterosaurRespond2:
+        ldr x0, =pterosaurResponse2
+        bl printf
+        b back
+encounter4:
+        ldr     x0, =ectoplasmEncounter              // Encounter code here 
+        bl      printf 
+
+        inputChoice4:
+        // Get the choice number from user
+        ldr     x0, =format_choice                    
+        bl      printf
+        ldr     x0, =fmt_in                     // Get input 
+        ldr     x1, =inputNum
+        bl      scanf
+        ldr     x9, =inputNum
+        ldrb     w3, [x9]
+
+        cmp w3, '1'
+        b.eq ectoplasmRespond1
+        cmp w3, '2'
+        b.eq ectoplasmRespond2
+        
+        ldr x0, = numberError12
+        bl printf
+        b inputChoice4
+
+        ectoplasmRespond1:
+        ldr x0, =ectoplasmResponse1
+        bl printf
+        b back
+
+        ectoplasmRespond2:
+        ldr x0, =ectoplasmResponse2
+        bl printf
+        b back
 
 openExit:
         mov     w1, '-'
