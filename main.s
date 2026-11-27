@@ -513,8 +513,8 @@ walk_body:
         sub w12, w10, w25                       // get difference between current row and player row
         sub w13, w11, w24                       // get difference between current column and player column
         
-/* 
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ COMMENTING THIS FOR TESTING PURPOSES ~~~~~~~~~~~~~~~~~~~~~~~~~
+ 
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ COMMENT THIS OUT IF YOU NEED TO SEE THE WHOLE MAZE FOR TESTING ~~~~~~~~~~~~~~~~~~~~~~~~~
         // Check if the current cell is within 2 spaces of the player, otherwise branch to dark
         cmp w12, 2
         b.gt    dark 
@@ -524,11 +524,11 @@ walk_body:
         b.gt    dark  
         cmp w13, -2
         b.lt    dark
-        */
+        
 
-        // THIS HIDES THE ENCOUNTERS ON THE FLOOR. COMMENTED FOR TESTING PURPOSES
-        //cmp     w1, 'E'
-       // b.eq    floor
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ COMMENT THIS OUT IF YOU NEED TO SEE THE ENCOUNTER LOCATIONS FOR TESTING ~~~~~~~~~~~~~~~~~~~~~~~~~
+        // cmp     w1, 'E'
+        // b.eq    floor
         b       notFloor
 
 dark:
