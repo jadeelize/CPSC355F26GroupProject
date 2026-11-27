@@ -2,19 +2,19 @@ define(fp, x29)
 define(lr, x30)
 
 // Define variables
-define(grid_r, x19)
-define(ptr_r, x20)
-define(k_r, w21)
-define(row_r, w22)
-define(col_r, w23)
-define(px_r, w24)
-define(py_r, w25)
-define(f_r, w26)
+        define(grid_r, x19)
+        define(ptr_r, x20)
+        define(k_r, w21)
+        define(row_r, w22)
+        define(col_r, w23)
+        define(px_r, w24)
+        define(py_r, w25)
+        define(f_r, w26)
 
 // Size of the maze 
-define(ROWS, 11)
-define(COLS, 11)
-define(FOSSILTOTAL, 4)
+        define(ROWS, 11)
+        define(COLS, 11)
+        define(FOSSILTOTAL, 4)
 
 .data
 fmt_cell:       .string "%4c"                   // Strings for input and output 
@@ -22,7 +22,9 @@ fmt_nl:         .string "\n"
 fmt_dir:        .string "Pick a direction to move (W/A/S/D)\n"
 fmt_found:      .string "You found a fossil!\n\n"
 fmt_encounter:  .string "ENCOUNTER\n"
-fmt_intro:
+
+// JADE TEXT
+        fmt_intro:
         .ascii "*************************************\n"
         .ascii "           TYRANT'S TEMPLE           \n"
         .ascii "*************************************\n\n\n"
@@ -63,14 +65,14 @@ fmt_intro:
         .ascii "There's silence, and it seems like the old man has already left.\n\n"
         .ascii "Great start.\n\n"
         .asciz "***\n\n"
-fmt_reveal:
+        fmt_reveal:
         .ascii "***\n\n"
         .ascii "After picking up the final fossil, the old man's voice reverberates throughout the temple. “Adventurer!”\n\n"
         .ascii "My head perks up. “Hello?”\n\n"
         .ascii "“The entrance is at the northwest!”\n\n"
         .ascii "“Got it!”\n\n"
         .asciz "***\n\n"
-fmt_outro:
+        fmt_outro:
         .ascii "***\n\n"
         .ascii "There it is.\n\n"
         .ascii "In the middle of the moss-covered wall, a small hole focuses light into the temple. Beyond it, the old man waves at me. “Help me uncover the opening!”\n\n"
@@ -92,6 +94,72 @@ fmt_outro:
         .ascii "*************************************\n"
         .ascii "                 END                 \n"
         .asciz "*************************************\n\n"
+
+// BRANNON TEXT
+        fossilEncounter1: .ascii "You come across the skull of a great and terrible beast,\n" 
+                          .ascii "surely belonging to the “Tyrant” the old man spoke of.\n" 
+                          .ascii "It lays on its side in the middle of a corridor next to\n" 
+                          .ascii "some equipment not dissimilar to your own. Whoever tried\n" 
+                          .ascii "to take this before you abandoned it in a hurry… For a moment,\n"
+                          .ascii "you consider the old man’s warning. “Do not touch the Tyrant’s\n"
+                          .ascii "bones, or the ghost of the Tyrant will hunt you.”\n" 
+                          .ascii "Superstitious fossil. You smile to yourself and bend down\n"
+                          .ascii "to collect the skull. The moment you lay hands upon it, you\n"
+                          .ascii "feel a presence enter the corridor. You bolt upright,\n" 
+                          .ascii "scanning your surroundings… nothing happens, of course.\n"
+                          .ascii "That old fool put you on edge with his ramblings.\n" 
+                          .ascii "Skull in hand, you take a deep breath and press on,\n" 
+                          .asciz "deeper into the temple.\n"
+
+        fossilEncounter2: .ascii "You enter what looks to have been a place of worship. Laid out on a ceremonial\n" 
+                          .ascii "altar is the spine and ribcage of an immense creature. A thick layer of dust shrouds the\n" 
+                          .ascii "remains. You are certain this must belong to the same creature as the skull you found. You\n" 
+                          .ascii "collect the bones and prepare to move on. Before you can take a step, you feel a gust of hot\n" 
+                          .ascii "wind hit your back. You whip yourself around in an instant. There are no openings in the\n"
+                          .ascii "temple ceiling, and the thick clouds of dust in the air appear to expand and contract\n"
+                          .ascii "rhythmically… these winding corridors must be playing tricks with the wind. You hold your\n" 
+                          .ascii "breath for a moment, but again, nothing happens. Despite yourself, you begin to feel a\n"
+                          .ascii "to collect the skull. The moment you lay hands upon it, you\n"
+                          .ascii "creeping dread. You compose yourself and resolve to leave this place as soon as you can.\n" 
+                          .ascii "scanning your surroundings… nothing happens, of course.\n"
+                          .asciz "You carry on in search of the next fossil, quicker than before.\n"
+        
+        fossilEncounter3: .ascii "You encounter a great spire jutting out of the earth. In your haste to leave this awful\n" 
+                          .ascii "place, you almost mistook it for some crumbling monolith or support pillar. On closer\n" 
+                          .ascii "inspection, this is the tail of the great beast. You take a moment to calm your nerves before\n" 
+                          .ascii "collecting the remains. Standing up with your prize, you breathe a sigh of relief. Nothing\n" 
+                          .ascii "happened. Your imagination was getting the better of you, after all. As you begin to enter\n"
+                          .ascii "the next corridor, an otherworldly, wailing roar reverberates through the ancient halls,\n"
+                          .ascii "freezing you in your tracks. Daring to look around the corner, you see the something at the\n" 
+                          .ascii "end of the corridor… translucent, limbless, and thrashing madly against the temple walls.\n"
+                          .ascii "Bearing only a skull, ribcage and tail like some horribly disfigured serpent, you have no\n"
+                          .ascii "doubt this is the Tyrant’s ghost the old man warned of. It doesn’t seem to have noticed you\n" 
+                          .ascii "yet. Cursing yourself for taking this job, you press on. Somehow, you intuit that collecting\n"
+                          .asciz "the final fossil is your only hope of escaping this nightmare alive.\n"
+
+        fossilEncounter4: .ascii "Slowing down to catch your breath, you nearly trip over a bizarrely mismatched\n" 
+                          .ascii "set of limbs. Tree trunk legs ending in vicious claws, paired with stubby little arms. You may\n" 
+                          .ascii "have cracked a smile under better circumstances. With no time to think it over, you collect\n" 
+                          .ascii "the limbs and hope that you have what you came for. As you move to leave the room, you\n" 
+                          .ascii "hear a deep rumbling echo throughout the temple, as if the stones are shifting. You can\n"
+                          .ascii "faintly hear the old man shouting after you from the northeast. An exit must have opened in\n"
+                          .ascii "that direction! With renewed hope you begin to scramble towards freedom. However…\n" 
+                          .ascii "another sound chills you to your core. The beast lets loose a terrible, rattling scream,\n"
+                          .ascii "followed by booming, rhythmic quakes that appear to be heading the same direction as\n"
+                          .asciz "you. Your only chance at escape is to reach the exit before that wretched thing.\n" 
+
+        fossilEncounterT: .ascii "\n" 
+                          .ascii "\n" 
+                          .ascii "\n" 
+                          .ascii "\n" 
+                          .ascii "\n"
+                          .ascii "\n"
+                          .ascii "\n" 
+                          .ascii "\n"
+                          .ascii "\n"
+                          .ascii "\n" 
+                          .ascii "\n"
+                          .asciz "\n"
 fmt_in:         .string "%s"
 
 horizontalWalls:
@@ -314,7 +382,7 @@ loop:
         ldr     x27, [x9]
                 
         cmp     x27, 90
-        b.le    uppercase
+       b.le    uppercase
 
         sub     x27, x27, 32                    // Lowercase
 
@@ -339,16 +407,53 @@ fossilCheck:
         b.lt    addFossil                       // If not empty, then is fossil
         cmp     w28, 'E'
         b.eq    encounter
-      
         b       back                            // Go back
 
 addFossil:
+        // Play a different encounter message based on player's current fossil count. This means that the story plays in the correct order
+        // regardless of what order the player collects fossils.
+        cmp f_r, #0
+        b.eq fossil1
+
+        cmp f_r, #1
+        b.eq fossil2
+
+        cmp f_r, #2
+        b.eq fossil3
+
+        cmp f_r, #3
+        b.eq fossil4
+        
+        fossilOutputPlayed:
         add     f_r, f_r, 1                     // Add to fossil collection
-        ldr     x0, =fmt_found                  // Print out found message 
-        bl      printf
         cmp     f_r, FOSSILTOTAL                // If all fossils found 
         b.eq    openExit                        // Open the exit
         b       back                            // Go back
+
+// Display the encounter text for fossil 1 (Skull)
+fossil1:
+ldr x0, =fossilEncounter1
+bl printf
+b fossilOutputPlayed
+
+// Display the encounter text for fossil 2 (Ribs)
+fossil2:
+ldr x0, =fossilEncounter2
+bl printf
+b fossilOutputPlayed 
+
+// Display the encounter text for fossil 3 (Tail)
+fossil3:
+ldr x0, =fossilEncounter3
+bl printf
+b fossilOutputPlayed 
+
+// Display the encounter text for fossil 4 (Limbs)
+fossil4:
+ldr x0, =fossilEncounter4
+bl printf
+b fossilOutputPlayed 
+
 
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ENCOUNTER CODE STARTS HERE!! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 encounter:
@@ -361,8 +466,8 @@ openExit:
         mov     x2, 3
         str     w1, [grid_r, x2, lsl 2]         // Set exit to open space to open
 
-        ldr     x0, =fmt_reveal                 // Reveal exit text
-        bl      printf
+        //ldr     x0, =fmt_reveal                 // Reveal exit text
+       // bl      printf
 
 back:
         cmp     x27, 'W'                        // Check which direction came from and go back to it
