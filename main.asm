@@ -347,8 +347,21 @@ grid:   .skip ROWS * COLS * 4                   // Space for the maze
         .balign 4
         .global main
 main:
-        stp     fp, lr, [sp, -16]!
+        save_s = 16 //Give location to save callee saved register 
+        save_2s = 32
+        save_3s = 48
+        save_4s = 64
+        save_5s = 80
+        alloc = -(16 + 16 + 16 + 16 + 16 + 16) & -16                    
+        dealloc = -alloc
+
+        stp     fp, lr, [sp, alloc]!
         mov     fp, sp
+        stp     x19, x20, [fp, save_s]//Save the callee saved registers 
+        stp     x21, x22, [fp, save_2s]
+        stp     x23, x24, [fp, save_3s]
+        stp     x25, x26, [fp, save_4s]
+        stp     x27, x28, [fp, save_5s]
 
         mov     px_r, 1                         // Player starting location
         mov     py_r, 1
@@ -908,7 +921,13 @@ doneGame:
         ldr     x0, =fmt_outro                  // Outro text
         bl      printf
 
-        mov     w0, 0                           // Finish game and return 
-        ldp     fp, lr, [sp], 16
-        ret 
+        mov x0, 0 
+
+        ldp     x19, x20, [fp, save_s]//Return the value of the callee saved registers 
+        ldp     x21, x22, [fp, save_2s]
+        ldp     x23, x24, [fp, save_3s]
+        ldp     x25, x26, [fp, save_4s]
+        ldp     x27, x28, [fp, save_5s]
+        ldp     fp, lr, [sp], dealloc
+        ret//Return 
              
