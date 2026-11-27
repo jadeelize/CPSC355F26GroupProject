@@ -319,22 +319,19 @@ fmt_encounter:  .string "ENCOUNTER\n"
 fmt_in:         .string "%s"
 fmt_inNum:      .string "%d"
 
-horizontalWalls:
-        .word 2, 1, 2
-        .word 2, 6, 8
-        .word 4, 2, 3
-        .word 4, 6, 8
-        .word 6, 4, 6
-        .word 8, 2, 4
-        .word 8, 6, 7
-        .word 10, 1, 2
-
-verticalWalls:
-        .word 2, 6, 7
-        .word 4, 2, 5
-        .word 6, 1, 1
-        .word 6, 5, 5
-        .word 8, 6, 10
+walls:
+        .word 0, 2, 1, 2
+        .word 0, 2, 6, 8
+        .word 0, 4, 2, 3
+        .word 0, 4, 6, 8
+        .word 0, 6, 4, 6
+        .word 0, 8, 2, 4
+        .word 0, 8, 6, 7
+        .word 1, 2, 6, 7
+        .word 1, 4, 2, 5
+        .word 1, 6, 1, 1
+        .word 1, 6, 5, 5
+        .word 1, 8, 6, 9
 
 .bss
         .balign 4
@@ -402,54 +399,45 @@ col_body:
         cmp     col_r, w1                       // If at the right edge
         b.eq    addWall                         // Add a wall
 
-        ldr     x11, =horizontalWalls 
-        ldr     x12, =verticalWalls 
-        mov     w13, 0                          // Array counter
-        mov     w14, 0                          // Array counter
+        ldr     x11, =walls                     
+        mov     w12, 0                          // wall counter
 
-        // Inner horizontal walls
-        innerHorizontalWalls:
-                cmp     w13, 8                  // When array counter >= number of horizontal walls, add vertical walls
-                b.ge    innerVerticalWalls
+        // Inner walls
+        innerWalls:
+                cmp     w12, 12                 
+                b.ge    addSpace                // after all walls are added, add spaces
 
-                ldr     w15, [x11]              // Row number
-                ldr     w16, [x11, 4]           // Starting column number
-                ldr     w17, [x11, 8]           // Ending column number
+                ldr     w13, [x11]              // determines direction of wall
+                ldr     w14, [x11, 4]           // which row or column number the wall should be placed in
+                ldr     w15, [x11, 8]           // beginning of wall
+                ldr     w16, [x11, 12]          // ending of wall
 
-                cmp     row_r, w15
-                b.ne    nextHorizontalWall 
-                cmp     col_r, w16
-                b.lt    nextHorizontalWall
-                cmp     col_r, w17
-                b.le    addWall
+                cmp     w13, 1                  // check if wall is a column
+                b.eq    wall_check
 
-        nextHorizontalWall:
-                add     x11, x11, 12            // Check next horizontal wall position
-                add     w13, w13, 1             // Increment array counter by 1
-                b       innerHorizontalWalls
-            
-        // Inner vertical walls
-        innerVerticalWalls:
-                cmp     w14, 5                  // When array counter >= number of vertical  walls, all walls are added
-                b.ge    addSpace
+                // if current wall is a row
+                cmp     row_r, w14              // check if current wall's row is different from the row being initialized
+                b.ne    nextWall                // check next wall
+                cmp     col_r, w15              // check if current wall begins on the column being initialized
+                b.lt    nextWall                // check next wall
+                cmp     col_r, w16              // check if current wall is between starting and ending column
+                b.le    addWall                 // add wall
+                b       nextWall
 
-                ldr     w15, [x12]              // Column number
-                ldr     w16, [x12, 4]           // Starting row number
-                ldr     w17, [x12, 8]           // Ending row number
+                // if current wall is a column
+        wall_check:
+                cmp     col_r, w14              // check if current wall's column is different from the column being initialized
+                b.ne    nextWall                // check next wall
+                cmp     row_r, w15              // check if current wall begins on the row being initialized
+                b.lt    nextWall                // check next wall
+                cmp     row_r, w16              // check if wall is between starting and ending row
+                b.le    addWall                 // add wall
 
-                cmp     col_r, w15
-                b.ne    nextVerticalWall
-                cmp     row_r, w16
-                b.lt    nextVerticalWall
-                cmp     row_r, w17
-                b.le    addWall
+        nextWall:
+                add     x11, x11, 16            // Increment to check next wall
+                add     w12, w12, 1             // Increment wall counter by 1
+                b       innerWalls              // loop back
 
-        nextVerticalWall:
-                add     x12, x12, 12
-                add     w14, w14, 1
-                b       innerVerticalWalls
-
-        b       addSpace                        // Otherwise add a empty space 
 
 addSpace:
         mov     w1, '-'                         // Character for empty space
@@ -579,7 +567,7 @@ loop:
         cmp     x27, 90                         // Check if the input is lowercase
         b.le    uppercase                       // If uppercase, nothing needs to be done
 
-        sub     x27, x27, 32                    // If lowercase, add 32 to change to its uppercase partner
+        sub     x27, x27, 32                    // If lowercase, subtract 32 to change to its uppercase partner
 
 uppercase:
         cmp     x27, 'W'                        // Find which direction
