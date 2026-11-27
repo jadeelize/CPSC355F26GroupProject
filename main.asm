@@ -223,19 +223,16 @@ addWall:
         b       fossilInsert
 
 fossilInsert:
-        mov     w1, 1                           // First fossil value
+        mov     w1, ' '                         // Fossil value
         mov     x2, 18                          // Location of first fossil
         str     w1, [grid_r, x2, lsl 2]         // Change that spot in memory
 
-        mov     w1, 1                           // Second fossil value
         mov     x2, 60                          // Location of second fossil
         str     w1, [grid_r, x2, lsl 2]         // Change that spot in memory
 
-        mov     w1, 1                           // Third fossil value
         mov     x2, 63                          // Location of the third fossil
         str     w1, [grid_r, x2, lsl 2]         // Change that spot in memory
 
-        mov     w1, 1                           // Fourth fossil value
         mov     x2, 101                         // Location of fourth fossil
         str     w1, [grid_r, x2, lsl 2]         // Change that spot in memory 
 
@@ -324,7 +321,7 @@ fossilCheck:
         b       back                            // Go back
 
 addFossil:
-        add     f_r, f_r, w28                   // Add to fossil collection
+        add     f_r, f_r, 1                     // Add to fossil collection
         ldr     x0, =fmt_found                  // Print out found message 
         bl      printf
         cmp     f_r, FOSSILTOTAL                // If all fossils found 
