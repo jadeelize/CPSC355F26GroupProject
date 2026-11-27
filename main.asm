@@ -2,14 +2,14 @@ define(fp, x29)
 define(lr, x30)
 
 // Define variables
-        define(grid_r, x19)
+        define(grid_r, x19)                     // Location of the maze
         define(ptr_r, x20)
         define(k_r, w21)
-        define(row_r, w22)
-        define(col_r, w23)
-        define(px_r, w24)
-        define(py_r, w25)
-        define(f_r, w26)
+        define(row_r, w22)                      // Current row for loops
+        define(col_r, w23)                      // Current col for loops
+        define(px_r, w24)                       // Player x location
+        define(py_r, w25)                       // Player y location
+        define(f_r, w26)                        //Player's fossil count 
         //define(encounterCount, w27)
 
 // Size of the maze 
@@ -561,12 +561,12 @@ loop:
         ldr     x1, =n_m
         bl      scanf
         ldr     x9, =n_m
-        ldr     x27, [x9]
+        ldr     x27, [x9]                       // Get the value of the input 
                 
-        cmp     x27, 90
-       b.le    uppercase
+        cmp     x27, 90                         // Check if the input is lowercase
+        b.le    uppercase                       // If uppercase, nothing needs to be done
 
-        sub     x27, x27, 32                    // Lowercase
+        sub     x27, x27, 32                    // If lowercase, add 32 to change to its uppercase partner
 
 uppercase:
         cmp     x27, 'W'                        // Find which direction
@@ -586,7 +586,7 @@ fossilCheck:
         madd    w1, py_r, w2, px_r              // Get offset
         ldr     w28, [grid_r, w1, sxtw 2]       // Get value of current player location
         cmp     w28, 'F'                        // Check if player is standing on a fossil
-        b.eq    addFossil                      
+        b.eq    addFossil                       // If so, add that fossil to their total
        
         // Check for each individual encounter
         cmp     w28, '1'
@@ -790,7 +790,7 @@ encounter4:
 
 openExit:
         mov     w1, '-'
-        mov     x2, 3
+        mov     x2, 3                           // Location of the exit 
         str     w1, [grid_r, x2, lsl 2]         // Set exit to open space to open
 
         //ldr     x0, =fmt_reveal                 // Reveal exit text
