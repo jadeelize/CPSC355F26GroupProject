@@ -259,23 +259,45 @@ row_check:
 walk_body:
         ldr     x0, =fmt_cell
         ldr     w1, [ptr_r], 4                  // Get the value of that location   
+
+        mov w9, COLS
+        udiv w10, k_r, w9                       // get current row
+        msub w11, w10, w9, k_r                  // get current column
+
+        sub w12, w10, py_r                       // get difference between current row and player row
+        sub w13, w11, px_r                       // get difference between current column and player column
+        
+        // Check if the current cell is within 2 spaces of the player, otherwise branch to dark
+        cmp w12, 2
+        b.gt    dark 
+        cmp w12, -2
+        b.lt    dark                            
+        cmp w13, 2
+        b.gt    dark  
+        cmp w13, -2
+        b.lt    dark
+
         cmp     w1, 'E'
         b.eq    floor
         b       notFloor
+
+dark:
+        mov w1, ' '
+        b notFloor
 
 floor:
         mov     w1, '-'
 
 notFloor:      
         bl      printf                          // Print it out
-        add     k_r, k_r, 1                     // Current tally
+        add     k_r, k_r, 1                     // Current tally of printed characters
 
         mov     w9, COLS
         sdiv    w10, k_r, w9
         msub    w10, w10, w9, k_r           
         cmp     w10, 0
-        b.ne    walk_check                      // If at end                 
-        ldr     x0, =fmt_nl                     // Print new line 
+        b.ne    walk_check                      // If at end (last column)                 
+        ldr     x0, =fmt_nl                     // Print new line (new row)
         bl      printf
 
 walk_check:
