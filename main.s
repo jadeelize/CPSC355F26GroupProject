@@ -95,8 +95,9 @@ fmt_encounter:  .string "ENCOUNTER\n"
         .ascii "                 END                 \n"
         .asciz "*************************************\n\n"
 
-// BRANNON TEXT
-        fossilEncounter1: .ascii "You come across the skull of a great and terrible beast,\n" 
+// FOSSIL ENCOUNTER DESCRIPTIONS
+        fossilEncounter1: .ascii "*******************************************************\n"
+                          .ascii "You come across the skull of a great and terrible beast,\n" 
                           .ascii "surely belonging to the “Tyrant” the old man spoke of.\n" 
                           .ascii "It lays on its side in the middle of a corridor next to\n" 
                           .ascii "some equipment not dissimilar to your own. Whoever tried\n" 
@@ -109,7 +110,8 @@ fmt_encounter:  .string "ENCOUNTER\n"
                           .ascii "scanning your surroundings… nothing happens, of course.\n"
                           .ascii "That old fool put you on edge with his ramblings.\n" 
                           .ascii "Skull in hand, you take a deep breath and press on,\n" 
-                          .asciz "deeper into the temple.\n"
+                          .ascii "deeper into the temple.\n"
+                          .asciz "*******************************************************\n"
 
         fossilEncounter2: .ascii "You enter what looks to have been a place of worship. Laid out on a ceremonial\n" 
                           .ascii "altar is the spine and ribcage of an immense creature. A thick layer of dust shrouds the\n" 
@@ -160,7 +162,14 @@ fmt_encounter:  .string "ENCOUNTER\n"
                           .ascii "\n" 
                           .ascii "\n"
                           .asciz "\n"
-fmt_in:         .string "%s\n"
+
+// CHOICE ENCOUNTER DESCRIPTIONS
+
+// CHOICE ENCOUNTER OPTIONS
+
+// CHOICE ENCOUNTER RESPONSES
+
+fmt_in:         .string "%s"
 
 horizontalWalls:
         .word 2, 1, 2
@@ -291,19 +300,16 @@ addWall:
         b       fossilInsert
 
 fossilInsert:
-        mov     w1, 1                           // First fossil value
+        mov     w1, 'F'                         // Fossil value
         mov     x2, 18                          // Location of first fossil
         str     w1, [x19, x2, lsl 2]         // Change that spot in memory
 
-        mov     w1, 1                           // Second fossil value
         mov     x2, 60                          // Location of second fossil
         str     w1, [x19, x2, lsl 2]         // Change that spot in memory
 
-        mov     w1, 1                           // Third fossil value
         mov     x2, 63                          // Location of the third fossil
         str     w1, [x19, x2, lsl 2]         // Change that spot in memory
 
-        mov     w1, 1                           // Fourth fossil value
         mov     x2, 101                         // Location of fourth fossil
         str     w1, [x19, x2, lsl 2]         // Change that spot in memory 
 
@@ -330,23 +336,47 @@ row_check:
 walk_body:
         ldr     x0, =fmt_cell
         ldr     w1, [x20], 4                  // Get the value of that location   
+
+        mov w9, 11
+        udiv w10, w21, w9                       // get current row
+        msub w11, w10, w9, w21                  // get current column
+
+        sub w12, w10, w25                       // get difference between current row and player row
+        sub w13, w11, w24                       // get difference between current column and player column
+        
+/* 
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ COMMENTING THIS FOR TESTING PURPOSES ~~~~~~~~~~~~~~~~~~~~~~~~~
+        // Check if the current cell is within 2 spaces of the player, otherwise branch to dark
+        cmp w12, 2
+        b.gt    dark 
+        cmp w12, -2
+        b.lt    dark                            
+        cmp w13, 2
+        b.gt    dark  
+        cmp w13, -2
+        b.lt    dark
+        */
         cmp     w1, 'E'
         b.eq    floor
         b       notFloor
+
+dark:
+        mov w1, ' '
+        b notFloor
 
 floor:
         mov     w1, '-'
 
 notFloor:      
         bl      printf                          // Print it out
-        add     w21, w21, 1                     // Current tally
+        add     w21, w21, 1                     // Current tally of printed characters
 
         mov     w9, 11
         sdiv    w10, w21, w9
         msub    w10, w10, w9, w21           
         cmp     w10, 0
-        b.ne    walk_check                      // If at end                 
-        ldr     x0, =fmt_nl                     // Print new line 
+        b.ne    walk_check                      // If at end (last column)                 
+        ldr     x0, =fmt_nl                     // Print new line (new row)
         bl      printf
 
 walk_check:
@@ -384,14 +414,15 @@ fossilCheck:
         mov     w2, 11
         madd    w1, w25, w2, w24              // Get offset
         ldr     w28, [x19, w1, sxtw 2]       // Get value of current player location
-        cmp     w28, '-'                        // Check if not an empty space
-        b.lt    addFossil                       // If not empty, then is fossil
+        cmp     w28, 'F'                        // Check if player is standing on a fossil
+        b.eq    addFossil                      
         cmp     w28, 'E'
         b.eq    encounter
-      
         b       back                            // Go back
 
 addFossil:
+        // Play a different encounter message based on player's current fossil count. This means that the story plays in the correct order
+        // regardless of what order the player collects fossils.
         cmp w26, #0
         b.eq fossil1
 
@@ -405,28 +436,30 @@ addFossil:
         b.eq fossil4
         
         fossilOutputPlayed:
-        add     w26, w26, w28                   // Add to fossil collection
-        //ldr     x0, =fossil1Text                  // Print out found message 
-        //bl      printf
+        add     w26, w26, 1                     // Add to fossil collection
         cmp     w26, 4                // If all fossils found 
         b.eq    openExit                        // Open the exit
         b       back                            // Go back
 
+// Display the encounter text for fossil 1 (Skull)
 fossil1:
 ldr x0, =fossilEncounter1
 bl printf
 b fossilOutputPlayed
 
+// Display the encounter text for fossil 2 (Ribs)
 fossil2:
 ldr x0, =fossilEncounter2
 bl printf
 b fossilOutputPlayed 
 
+// Display the encounter text for fossil 3 (Tail)
 fossil3:
 ldr x0, =fossilEncounter3
 bl printf
 b fossilOutputPlayed 
 
+// Display the encounter text for fossil 4 (Limbs)
 fossil4:
 ldr x0, =fossilEncounter4
 bl printf
@@ -444,8 +477,8 @@ openExit:
         mov     x2, 3
         str     w1, [x19, x2, lsl 2]         // Set exit to open space to open
 
-        ldr     x0, =fmt_reveal                 // Reveal exit text
-        bl      printf
+        //ldr     x0, =fmt_reveal                 // Reveal exit text
+       // bl      printf
 
 back:
         cmp     x27, 'W'                        // Check which direction came from and go back to it
