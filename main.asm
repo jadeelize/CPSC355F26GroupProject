@@ -4,7 +4,7 @@ define(lr, x30)
 // Define variables
 define(grid_r, x19)                             // Location of the maze
 define(ptr_r, x20)                              // Points to array indices
-define(k_r, w21)                                // Number of characters in array printed
+define(k_r, w21)                                // counts the number of characters in 2d array
 define(row_r, w22)                              // Current row for loops
 define(col_r, w23)                              // Current col for loops
 define(px_r, w24)                               // Player's x position
@@ -17,7 +17,8 @@ define(COLS, 11)
 define(FOSSILTOTAL, 4)
 
 .data
-fmt_cell:       .string "%4c"                   // Strings for input and output 
+// Strings for input and output
+fmt_cell:       .string "%4c"                    
 fmt_nl:         .string "\n"
 fmt_dir:        .string "Pick a direction (W/A/S/D):\n"
 fmt_choice:     .string "Enter a number:\n"
@@ -296,6 +297,7 @@ fmt_ectoplasm_response2:
 fmt_in:         .string "%s"
 fmt_in_num:     .string "%d"
 
+// array containing the walls of the maze, each wall is represented by 4 numbers:
 walls:
         .word 0, 2, 1, 2
         .word 0, 2, 6, 8
@@ -320,7 +322,8 @@ grid:           .skip ROWS * COLS * 4           // Space for the maze
         .balign 4
         .global main
 main:
-        save_s = 16                             // Gives location to save callee-saved register 
+        // Gives location to save callee-saved registers
+        save_s = 16                              
         save_2s = 32
         save_3s = 48
         save_4s = 64
@@ -330,13 +333,15 @@ main:
 
         stp     fp, lr, [sp, alloc]!
         mov     fp, sp
-        stp     x19, x20, [fp, save_s]          // Save the callee-saved registers 
+        // Save the callee-saved registers
+        stp     x19, x20, [fp, save_s]           
         stp     x21, x22, [fp, save_2s]
         stp     x23, x24, [fp, save_3s]
         stp     x25, x26, [fp, save_4s]
         stp     x27, x28, [fp, save_5s]
 
-        mov     px_r, 1                         // Player starting location
+        // Player starting location
+        mov     px_r, 1                         
         mov     py_r, 1
         mov     f_r, 0
         ldr     grid_r, =grid                   // Get location of the maze 
@@ -352,7 +357,7 @@ row_body:
         b       col_check
 
 col_body:
-        mov     w9, COLS
+        mov     w9, COLS                        // Get total number of columns
         madd    w10, row_r, w9, col_r           // Get offset  
 
         // Upper boundary     
@@ -360,8 +365,8 @@ col_body:
         b.eq    add_wall                        // Add a wall
 
         // Lower boundary
-        mov     w0, ROWS
-        sub     w1, w0, 1
+        mov     w0, ROWS                        // Get total number of rows
+        sub     w1, w0, 1                       // Get last row index  
         cmp     row_r, w1                       // If at the bottom edge
         b.eq    add_wall                        // Add a wall
 
@@ -370,12 +375,12 @@ col_body:
         b.eq    add_wall                        // Add a wall 
 
         // Right boundary
-        mov     w0, COLS
-        sub     w1, w0, 1
+        mov     w0, COLS                        // Get total number of columns
+        sub     w1, w0, 1                       // Get last column index       
         cmp     col_r, w1                       // If at the right edge
         b.eq    add_wall                        // Add a wall
 
-        ldr     x11, =walls                     
+        ldr     x11, =walls                     // Load address of walls array
         mov     w12, 0                          // Wall counter
 
         // Inner walls
@@ -385,28 +390,28 @@ col_body:
 
                 ldr     w13, [x11]              // Determine direction of wall
                 ldr     w14, [x11, 4]           // The row or column number the wall should be placed in
-                ldr     w15, [x11, 8]           // Beginning of wall
-                ldr     w16, [x11, 12]          // End of wall
+                ldr     w15, [x11, 8]           // Beginning coordinate of wall
+                ldr     w16, [x11, 12]          // End coordinate of wall
 
-                cmp     w13, 1                  // Check if wall is a column
+                cmp     w13, 1                  // Check if wall is vertical
                 b.eq    wall_check
 
-                // If current wall is a row
-                cmp     row_r, w14              // Check if current wall's row is different from the row being initialized
+                // If current wall is horizontal
+                cmp     row_r, w14              // if current wall's row is different from the row being initialized
                 b.ne    next_wall               // Check next wall
-                cmp     col_r, w15              // Check if current wall begins on the column being initialized
+                cmp     col_r, w15              // if current wall begins after the column being initialized
                 b.lt    next_wall               // Check next wall
-                cmp     col_r, w16              // Check if current wall is between starting and ending column
+                cmp     col_r, w16              // if current wall is in correct column range
                 b.le    add_wall                // Add wall
                 b       next_wall 
 
                 // If current wall is a column
         wall_check:
-                cmp     col_r, w14              // Check if current wall's column is different from the column being initialized
+                cmp     col_r, w14              // if current wall's column is different from the column being initialized
                 b.ne    next_wall               // Check next wall
-                cmp     row_r, w15              // Check if current wall begins on the row being initialized
+                cmp     row_r, w15              // if current wall begins after the row being initialized
                 b.lt    next_wall               // Check next wall
-                cmp     row_r, w16              // Check if wall is between starting and ending row
+                cmp     row_r, w16              // if current wall is in correct row range
                 b.le    add_wall                // Add wall
 
         next_wall:
@@ -457,29 +462,29 @@ fossil_insert:
 
 add_done:
         mov     w0, 'x'                         // Value for player marker
-        mov     w2, COLS
+        mov     w2, COLS                        // Get total number of columns
         madd    w1, py_r, w2, px_r              // Get offset for current player location
         str     w0, [grid_r, w1, sxtw 2]        // Change that spot in memory
         add     col_r, col_r, 1
 
 col_check:
-        cmp     col_r, COLS                     // Check if reached the end of the maze
-        b.lt    col_body
-        add     row_r, row_r, 1                 // Walk over the maze
+        cmp     col_r, COLS                     // Check if reached the end of the row
+        b.lt    col_body                        // If not, loop back to add more columns
+        add     row_r, row_r, 1                 // Walk over the maze (create the next row)
 
 row_check:
         cmp     row_r, ROWS                     // Check if reached the end of the maze
-        b.lt    row_body
+        b.lt    row_body                        // If not, loop back to add more rows
 
         mov     ptr_r, grid_r                   // Set pointer to start
-        mov     k_r, 0
+        mov     k_r, 0                          // Set printed characters counter to 0
         b       walk_check                      // Check if finished printing 
 
 walk_body:
         ldr     x0, =fmt_cell
         ldr     w1, [ptr_r], 4                  // Get the value of that location   
 
-        mov     w9, COLS
+        mov     w9, COLS                        // Get total number of columns
         udiv    w10, k_r, w9                    // Get current row
         msub    w11, w10, w9, k_r               // Get current column
 
@@ -487,8 +492,8 @@ walk_body:
         sub     w13, w11, px_r                  // Get difference between current column and player column
         
         // COMMENT THIS OUT IF YOU NEED TO SEE THE WHOLE MAZE FOR TESTING 
-        // Check if the current cell is within 2 spaces of the player, otherwise branch to dark
-         
+
+        // Check if the current cell is within 2 indices of the player, otherwise branch to dark
         cmp     w12, 2
         b.gt    dark 
         cmp     w12, -2
@@ -515,7 +520,7 @@ walk_body:
         b       not_floor
 
 dark:
-        mov     w1, ' '
+        mov     w1, ' '                         // Replace with a blank space
         b       not_floor
 
 floor:
@@ -523,23 +528,23 @@ floor:
 
 not_floor:      
         bl      printf                          // Print it out
-        add     k_r, k_r, 1                     // Current tally of printed characters
+        add     k_r, k_r, 1                     // Increment current tally of printed characters
 
-        mov     w9, COLS
-        sdiv    w10, k_r, w9
-        msub    w10, w10, w9, k_r           
+        mov     w9, COLS                        // Get total number of columns
+        sdiv    w10, k_r, w9                    // Get current row
+        msub    w10, w10, w9, k_r               // Get current column
         cmp     w10, 0
-        b.ne    walk_check                      // If at end (last column)                 
-        ldr     x0, =fmt_nl                     // Print new line (new row)
-        bl      printf
+        b.ne    walk_check                      // If not at end (last column)                 
+        ldr     x0, =fmt_nl                     // Get new line (new row)
+        bl      printf                          // Print it out
 
 walk_check:
         cmp     k_r, ROWS * COLS                // Check if printed whole maze
-        b.lt    walk_body                       // Loop back
+        b.lt    walk_body                       // If not, loop back
 
 loop:
-        ldr     x0, =fmt_dir                    // Print out input prompt 
-        bl      printf
+        ldr     x0, =fmt_dir                    // Get direction prompt 
+        bl      printf                          // Print it out
         ldr     x0, =fmt_in                     // Get input 
         ldr     x1, =n_m
         bl      scanf
@@ -552,7 +557,8 @@ loop:
         sub     x27, x27, 32                    // If lowercase, subtract 32 to change to its uppercase partner
 
 uppercase:
-        cmp     x27, 'W'                        // Find which direction
+        // Find which direction
+        cmp     x27, 'W'                        
         b.eq    north
         cmp     x27, 'S'
         b.eq    south
@@ -565,7 +571,7 @@ uppercase:
         b       loop                            // If other value, try again
 
 fossil_check:
-        mov     w2, COLS
+        mov     w2, COLS                        // Get total number of columns
         madd    w1, py_r, w2, px_r              // Get offset
         ldr     w28, [grid_r, w1, sxtw 2]       // Get value of current player location
         cmp     w28, 'F'                        // Check if player is standing on a fossil
@@ -904,7 +910,8 @@ done_game:
 
         mov x0, 0 
 
-        ldp     x19, x20, [fp, save_s]          // Return the value of the callee saved registers 
+        // Return the value of the callee saved registers
+        ldp     x19, x20, [fp, save_s]           
         ldp     x21, x22, [fp, save_2s]
         ldp     x23, x24, [fp, save_3s]
         ldp     x25, x26, [fp, save_4s]
