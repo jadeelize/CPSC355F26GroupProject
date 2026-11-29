@@ -298,8 +298,8 @@ walls:
 
 .bss
         .balign 4
-n_m:    .skip 4
-n2_m:   .skip 4
+n_m:  .skip 8 // This has to be skip 8 instead of skip 4. If not, the choice_num variable doesn't work and encounter system breaks.
+choice_num: .skip 4 // Records player choice during encounters
 grid:   .skip ROWS * COLS * 4                   // Space for the maze    
 
 .text
@@ -384,7 +384,7 @@ col_body:
                 b.lt    next_wall               // Check next wall
                 cmp     col_r, w16              // Check if current wall is between starting and ending column
                 b.le    add_wall                // Add wall
-                b       nextWall
+                b       next_wall 
 
                 // If current wall is a column
         wall_check:
@@ -474,6 +474,7 @@ walk_body:
         
         // ~~~~~~~~~~~~~~~~~~~~ COMMENT THIS OUT IF YOU NEED TO SEE THE WHOLE MAZE FOR TESTING ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         // Check if the current cell is within 2 spaces of the player, otherwise branch to dark
+         
         cmp     w12, 2
         b.gt    dark 
         cmp     w12, -2
@@ -482,10 +483,20 @@ walk_body:
         b.gt    dark  
         cmp     w13, -2
         b.lt    dark
+        
 
-        // ~~~~~~~~~~~~~~~~~~~~ COMMENT THIS OUT IF YOU NEED TO SEE THE ENCOUNTER LOCATIONS FOR TESTING ~~~~~~~~~~~~~~~~~~~~
-        // cmp     w1, 'E'
-        // b.eq    floor
+        // Hide the encounter tiles by replacing their visuals with regular floor tiles
+         cmp     w1, '1'
+         b.eq    floor
+
+         cmp     w1, '2'
+         b.eq    floor
+
+         cmp     w1, '3'
+         b.eq    floor
+
+         cmp     w1, '4'
+         b.eq    floor
 
         b       not_floor
 
@@ -558,9 +569,9 @@ fossil_check:
 
         b       back                            // Go back
 
+// When a player picks up a fossil, display a different encounter message based on player's current fossil count
+// Because of this, the encounters play in a fixed order regardless of what order player collects fossils
 add_fossil:
-        // Play a different encounter message based on player's current fossil count
-        // Story plays in fixed order regardless of location of fossils
         cmp     f_r, 0
         b.eq    fossil1
 
@@ -572,47 +583,55 @@ add_fossil:
 
         cmp     f_r, 3
         b.eq    fossil4
-        
-fossil_output:
+
+// Update the player's fossil count. Open the exit if all 4 are collected       
+update_fossils:
         add     f_r, f_r, 1                     // Add to fossil collection
         cmp     f_r, FOSSILTOTAL                // If all fossils found 
         b.eq    open_exit                       // Open the exit
         b       back                            // Go back
 
+// Display encounter text for fossil 1 (Skull), then update fossil count
 fossil1:
-        ldr     x0, =fmt_fossil1                // Encounter text for fossil 1 (Skull)
+        ldr     x0, =fmt_fossil1                
         bl      printf
-        b       fossil_output
+        b       update_fossils
 
+// Display encounter text for fossil 2 (Ribs), then update fossil count
 fossil2:
-        ldr     x0, =fmt_fossil2                // Encounter text for fossil 2 (Ribs)
+        ldr     x0, =fmt_fossil2                
         bl      printf
-        b       fossil_output 
+        b       update_fossils 
 
+ // Display encounter text for fossil 3 (Tail), then update fossil count
 fossil3:
-        ldr     x0, =fmt_fossil3                // Encounter text for fossil 3 (Tail)
+        ldr     x0, =fmt_fossil3               
         bl      printf
-        b       fossil_output 
+        b       update_fossils 
 
+// Display encounter text for fossil 4 (Limbs), then update fossil count
 fossil4:
-        ldr     x0, =fmt_fossil4                // Encounter text for fossil 1 (Limbs)
+        ldr     x0, =fmt_fossil4                
         bl      printf
-        b       fossil_output 
+        b       update_fossils 
 
+// Print description for flame trap encounter
 encounter1:
-        ldr     x0, =fmt_flame                  // Encounter text
+        ldr     x0, =fmt_flame                  
         bl      printf 
 
+// Get the player's choice for how to respond to flame trap encounter.
 choice1:
-        ldr     x0, =fmt_choice                 // Input prompt 
+        ldr     x0, =fmt_choice               
         bl      printf
 
-        ldr     x0, =fmt_in                     // Get input 
-        ldr     x1, =n2_m
+        ldr     x0, =fmt_in                     
+        ldr     x1, =choice_num
         bl      scanf
-        ldr     x9, =n2_m
+        ldr     x9, =choice_num
         ldrb    w3, [x9]
 
+        // Display the appropriate response based on player choice.
         cmp     w3, '1'
         b.eq    flame_response1
         cmp     w3, '2'
@@ -620,6 +639,7 @@ choice1:
         cmp     w3, '3'
         b.eq    flame_response3
         
+        // Print an error if player selects a choice out of bounds. Ask for input again
         ldr     x0, = fmt_error13
         bl      printf
         b       choice1
@@ -639,29 +659,34 @@ flame_response3:
         bl      printf
         b       back
 
+// Print description for pitfall encounter
 encounter2:
-        ldr     x0, =fmt_pitfall                // Encounter text
+        ldr     x0, =fmt_pitfall               
         bl      printf
 
+// Get the player's choice for how to respond to pitfall encounter.
 choice2:
         ldr     x0, =fmt_choice                    
         bl      printf
 
-        ldr     x0, =fmt_in                     // Get input 
-        ldr     x1, =n2_m
+        ldr     x0, =fmt_in                     
+        ldr     x1, =choice_num
         bl      scanf
-        ldr     x9, =n2_m
+        ldr     x9, =choice_num
         ldrb    w3, [x9]
 
+        // Display the appropriate response based on player choice.
         cmp     w3, '1'
         b.eq    pitfall_response1
         cmp     w3, '2'
         b.eq    pitfall_response2
         
+        // Print an error if player selects a choice out of bounds. Ask for input again
         ldr     x0, = fmt_error12
         bl      printf
         b       choice2
 
+// Display the appropriate response based on player choice.
 pitfall_response1:
         ldr     x0, =fmt_pitfall_response1
         bl      printf
@@ -672,25 +697,29 @@ pitfall_response2:
         bl      printf
         b       back
 
+// Print description for archaeopteryx encounter
 encounter3:
-        ldr     x0, =fmt_archaeopteryx          // Encounter text
+        ldr     x0, =fmt_archaeopteryx        
         bl      printf 
 
+// Get the player's choice for how to respond to archaeopteryx encounter.
 choice3:
         ldr     x0, =fmt_choice                    
         bl      printf
 
-        ldr     x0, =fmt_in                     // Get input 
-        ldr     x1, =n2_m
+        ldr     x0, =fmt_in                     
+        ldr     x1, =choice_num
         bl      scanf
-        ldr     x9, =n2_m
+        ldr     x9, =choice_num
         ldrb    w3, [x9]
 
+        // Display the appropriate response based on player choice.
         cmp     w3, '1'
         b.eq    archaeopteryx_response1
         cmp     w3, '2'
         b.eq    archaeopteryx_response2
         
+        // Print an error if player selects a choice out of bounds. Ask for input again
         ldr     x0, = fmt_error12
         bl      printf
         b       choice3
@@ -705,25 +734,29 @@ archaeopteryx_response2:
         bl      printf
         b       back
 
+// Print description for ectoplasm encounter
 encounter4:
-        ldr     x0, =fmt_ectoplasm              // Encounter text
+        ldr     x0, =fmt_ectoplasm             
         bl      printf 
 
+// Get the player's choice for how to respond to ectoplasm encounter.
 choice4:
         ldr     x0, =fmt_choice                    
         bl      printf
 
-        ldr     x0, =fmt_in                     // Get input 
-        ldr     x1, =n2_m
+        ldr     x0, =fmt_in                      
+        ldr     x1, =choice_num
         bl      scanf
-        ldr     x9, =n2_m
+        ldr     x9, =choice_num
         ldrb    w3, [x9]
 
+        // Display the appropriate response based on player choice.
         cmp     w3, '1'
         b.eq    ectoplasm_response1
         cmp     w3, '2'
         b.eq    ectoplasm_response2
         
+        // Print an error if player selects a choice out of bounds. Ask for input again
         ldr     x0, = fmt_error12
         bl      printf
         b       choice4
