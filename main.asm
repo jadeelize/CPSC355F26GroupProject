@@ -317,6 +317,10 @@ fmt_in:         .string "%s"
 fmt_in_num:     .string "%d"
 
 // array containing the walls of the maze, each wall is represented by 4 numbers:
+// first number: 0 for horizontal wall, 1 for vertical wall
+// second number: row or column number of the wall
+// third number: starting coordinate of the wall
+// fourth number: ending coordinate of the wall
 walls:
         .word 0, 2, 1, 2
         .word 0, 2, 6, 8
