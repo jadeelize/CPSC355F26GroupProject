@@ -2,7 +2,7 @@
 
 Welcome to the Tyrant's Temple. You have been commissioned by a local at the nearby town to enter the temple and retrieve parts of the Tyrant's skeleton. There is only one problem, though. As soon as you enter, the entrance caves in, trapping you. 
 
-Created by Jade, Elise, Harsh, and Brannon for the CPSC 355 Group Project. 
+Created by Jade Torres, Elise Greene, Harshith Chiluveri, and Brannon Howlett for the CPSC 355 Group Project. 
 
 
 ## Run
