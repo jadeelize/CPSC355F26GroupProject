@@ -312,9 +312,9 @@ walls:
 
 .bss
         .balign 4
-n_m:  .skip 8 // This has to be skip 8 instead of skip 4. If not, the choice_num variable doesn't work and encounter system breaks.
-choice_num: .skip 4 // Records player choice during encounters
-grid:   .skip ROWS * COLS * 4                   // Space for the maze    
+n_m:            .skip 8                         // Must be skip 8, otherwise choice_num doesn't work/encounter system breaks
+choice_num:     .skip 4                         // Records player choice during encounters
+grid:           .skip ROWS * COLS * 4           // Space for the maze    
 
 .text
         .balign 4
@@ -412,7 +412,7 @@ col_body:
         next_wall:
                 add     x11, x11, 16            // Increment to check next wall
                 add     w12, w12, 1             // Increment wall counter by 1
-                b       inner_walls              // Loop back
+                b       inner_walls             // Loop back
 
 add_space:
         mov     w1, '-'                         // Character for empty space
@@ -500,17 +500,17 @@ walk_body:
         
 
         // Hide the encounter tiles by replacing their visuals with regular floor tiles
-         cmp     w1, '1'
-         b.eq    floor
+        cmp     w1, '1'
+        b.eq    floor
 
-         cmp     w1, '2'
-         b.eq    floor
+        cmp     w1, '2'
+        b.eq    floor
 
-         cmp     w1, '3'
-         b.eq    floor
+        cmp     w1, '3'
+        b.eq    floor
 
-         cmp     w1, '4'
-         b.eq    floor
+        cmp     w1, '4'
+        b.eq    floor
 
         b       not_floor
 
